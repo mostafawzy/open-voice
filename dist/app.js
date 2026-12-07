@@ -1,0 +1,159 @@
+'use strict';
+const scenarios = [
+  {id:'opinion',title:'Say what you think',topic:'University life',time:5,prompt:'Your student club has enough time for one activity next month: a guest talk or a hands-on workshop. What would you choose, and why?',example:'I’d choose the workshop because students can practice what they learn. For example, we could ask them to finish a small task in pairs.',follow:'Some members are worried your choice will exclude beginners. How would you make it work for them?'},
+  {id:'interview',title:'Own your part of the project',topic:'Interview practice',time:6,prompt:'Tell me about a university project. What did you personally contribute, and why did you choose that approach?',example:'I built the registration form because the team needed a way to capture attendance. I tested it with three classmates before we shared it.',follow:'Imagine you’re explaining that contribution to someone outside your field. What impact would you highlight?'},
+  {id:'team',title:'Speak up about a deadline',topic:'Team communication',time:6,prompt:'Your team has promised a full demo by Friday, but one feature is still unreliable. What would you recommend to your manager, and why?',example:'I recommend we show the features we’ve tested because the client needs a reliable demo. I can send a new date for the missing feature after checking with the team.',follow:'The manager says the client specifically asked to see the unreliable feature. What would you clarify or propose?'}
+];
+const chapters = [
+  ['Find your voice','Listen closely, summarize a message, and give your opinion.','opinion'],
+  ['Think and decide','Compare options and adapt when someone challenges your reasoning.','team'],
+  ['Present yourself','Explain your contribution and respond to an interview follow-up.','interview'],
+  ['Work with people','Practice active listening, feedback, and respectful disagreement.'],
+  ['Take initiative','Flag risks, manage priorities, and make realistic commitments.'],
+  ['Navigate work culture','Adapt to different teams and handle professional dilemmas.'],
+  ['Deliver a project','Build a capstone and defend a decision in live Q&A.']
+];
+const screen = document.querySelector('#screen');
+const dialog = document.querySelector('#lesson');
+const body = document.querySelector('#lessonBody');
+const key = 'open-voice-journey-v2';
+let attempts = [];
+let storageAvailable = true;
+try { const raw = JSON.parse(localStorage.getItem(key)); if (Array.isArray(raw)) attempts = raw; } catch { storageAvailable = false; }
+const finished = id => attempts.some(attempt => attempt.id === id);
+const escapeText = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const startButton = (id, label) => '<button class="btn" data-start="' + id + '">' + label + '</button>';
+function render() {
+  const section = ['today','journey','practice','progress'].find(view => '#' + view === location.hash) || 'today';
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + section) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  const next = scenarios.find(item => !finished(item.id)) || scenarios[0];
+  const cards = scenarios.map(item => '<article class="card"><p class="small">' + item.topic + ' · ' + item.time + ' min</p><h2>' + item.title + '</h2>' + startButton(item.id, finished(item.id) ? 'Practice again' : 'Start practice') + '</article>').join('');
+  const pages = {
+    today:'<section class="hero"><div><p class="small">Today’s practice · ' + next.time + ' min</p><h1>' + next.title + '.</h1><p>Listen to a situation, share your view, and see how the conversation changes.</p>' + startButton(next.id, 'Start practice') + '</div><div class="art" aria-hidden="true"><span class="echo">✦</span><span class="bubble">•••</span><span class="spark">✧</span></div></section><section class="section grid"><article class="card"><h2>Your journey</h2><p>See how a short speaking task leads to interviews, teamwork, and your final project.</p><a class="btn secondary" href="#journey">Open journey</a></article><article class="card"><h2>Try something different</h2><p>Practice a voice note, an interview question, or a decision with your team.</p><a class="btn secondary" href="#practice">Explore practice</a></article></section>',
+    journey:'<h1>Your journey</h1><p class="muted">Open a chapter to see what you’ll practice.</p><ol class="path">' + chapters.map(([title,description,id], index) => '<li><span class="node">' + (id && finished(id) ? '✓' : index + 1) + '</span><details class="card"' + (index === 0 ? ' open' : '') + '><summary>' + title + '</summary><p>' + description + '</p>' + (id ? startButton(id, finished(id) ? 'Practice again' : 'Start practice') : '<span class="status">Planned chapter</span>') + '</details></li>').join('') + '</ol>',
+    practice:'<h1>Practice</h1><p class="muted">Choose a situation you want to get better at.</p><section class="grid">' + cards + '<article class="card"><p class="small">Listening Lab</p><h2>Summarize a voice note</h2><p>Work out which room fits a student event and adapt when the budget changes.</p><a class="btn secondary" href="listening.html">Open listening lesson</a></article></section>',
+    progress:'<h1>Your progress</h1><p class="muted">' + (storageAvailable ? 'Written reflections and transcripts are saved in this browser. Recordings are available during the lesson.' : 'Storage is unavailable. Progress is available for this visit.') + '</p>' + (!attempts.length ? '<div class="empty"><h2>Your first attempt starts here</h2><p>Finish a scenario to see your responses and the skill you practiced.</p><a class="btn" href="#today">Find a practice</a></div>' : '<section class="grid">' + scenarios.filter(item => finished(item.id)).map(item => {
+      const latest = [...attempts].reverse().find(attempt => attempt.id === item.id);
+      return '<article class="card"><p class="small">' + item.topic + ' · Completed practice</p><h2>' + item.title + '</h2><details><summary>View your latest responses</summary><p class="attempt"><strong>First response</strong><br>' + escapeText(latest.first) + '</p><p class="attempt"><strong>Follow-up response</strong><br>' + escapeText(latest.second) + '</p><p class="attempt"><strong>Revision</strong><br>' + escapeText(latest.revision) + '</p></details>' + startButton(item.id,'Practice again') + '</article>';
+    }).join('') + '</section>')
+  };
+  screen.innerHTML = pages[section];
+}
+let scenario, initial, followup, note, audioUrl, recording, capture;
+let generation = 0;
+function start(id) {
+  scenario = scenarios.find(item => item.id === id);
+  if (!scenario) return;
+  initial = followup = note = '';
+  dialog.showModal();
+  showStep(0);
+}
+function coach(item, answer) {
+  const reason = /\b(because|since|so that|the reason|as a result)\b/i.test(answer);
+  const example = /\b(for example|for instance|such as|specifically)\b/i.test(answer);
+  if (item.id === 'interview' && !/\b(I|my)\b/i.test(answer)) return ['Which part did you personally build or decide? Tell me one thing you did.', 'Make your own contribution clear. Start with “I…” and name the action you took.'];
+  if (!reason) return ['What is the main reason for your answer? Give me one detail that supports it.', 'Try linking your choice to a reason with “because”. If your reason is already there, make the link explicit.'];
+  if (!example) return ['Can you give me one concrete example of what that would look like?', 'Add one example that makes your reason easier to picture.'];
+  return [item.follow,'You included a reason and an example. Make the next step explicit in your revised response.'];
+}
+function speak(text, status) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { status.textContent = 'Audio is unavailable. Open the transcript to continue.'; return; }
+  const message = new SpeechSynthesisUtterance(text);
+  message.lang = 'en-GB';
+  message.rate = 0.9;
+  message.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') status.textContent = 'Audio is unavailable. Open the transcript to continue.'; };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(message);
+}
+function stopCapture() {
+  generation++;
+  if (recording?.state === 'recording') recording.stop();
+  capture?.getTracks().forEach(track => track.stop());
+  recording = capture = null;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = null;
+  window.speechSynthesis?.cancel();
+}
+async function toggleRecording(button, status, audio) {
+  if (recording?.state === 'recording') { recording.stop(); button.textContent = 'Record again'; return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { status.textContent = 'Recording is unavailable on this device. You can type your response.'; return; }
+  const current = generation;
+  button.disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if (current !== generation || !dialog.open) { stream.getTracks().forEach(track => track.stop()); return; }
+    capture = stream;
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+    recording = recorder;
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop());
+      if (current !== generation || recorder !== recording) return;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (!chunks.length) { status.textContent = 'No audio was captured. Try again or type your response.'; return; }
+      audioUrl = URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
+      audio.src = audioUrl;
+      audio.hidden = false;
+      status.textContent = 'Play your recording back, then type the key points below.';
+    };
+    recorder.start();
+    button.textContent = 'Stop recording';
+    status.textContent = 'Recording…';
+  } catch {
+    capture?.getTracks().forEach(track => track.stop());
+    status.textContent = 'Microphone unavailable. You can type your response.';
+  } finally { button.disabled = false; }
+}
+function showStep(step) {
+  stopCapture();
+  document.querySelector('#lessonLabel').textContent = step === 3 ? 'Practice complete' : 'Step ' + (step + 1) + ' of 3 · ' + scenario.topic;
+  if (step === 3) {
+    body.innerHTML = '<h2 id="lessonTitle">You finished the conversation.</h2><p>Try the same skill in a different setting next time.</p><button id="viewProgress" class="btn">View progress</button>';
+    body.querySelector('button').onclick = () => { dialog.close(); location.hash = 'progress'; };
+    body.querySelector('button').focus();
+    return;
+  }
+  const prompt = step === 0 ? scenario.prompt : step === 1 ? followup : '';
+  body.innerHTML = '<h2 id="lessonTitle">' + ['Listen and share your view','Handle the follow-up','Try it once more'][step] + '</h2>' +
+    (prompt ? '<button class="btn secondary" id="listen">Play prompt</button><details><summary>Read the prompt</summary><p class="prompt" id="promptText"></p></details>' :
+    '<p class="prompt" id="note"></p><details><summary>See an example</summary><p>' + scenario.example + '</p></details>') +
+    '<form><div class="actions"><button type="button" class="btn secondary" id="record">Record my voice</button></div><audio class="record" controls hidden></audio><p class="message" role="status"></p><label for="answer">' + (step === 2 ? 'Your revised response' : 'What you said or would say') + '</label><textarea id="answer" required maxlength="1600" placeholder="Type your answer or the key points from your recording."></textarea><p class="small">Your written response guides the follow-up. Audio is available for playback in this step.</p><button class="btn">' + (step < 2 ? 'Continue' : 'Finish practice') + '</button></form>';
+  const status = body.querySelector('[role=status]');
+  if (prompt) {
+    body.querySelector('#promptText').textContent = prompt;
+    body.querySelector('#listen').onclick = () => speak(prompt,status);
+  } else body.querySelector('#note').textContent = note;
+  const record = body.querySelector('#record');
+  record.onclick = () => toggleRecording(record,status,body.querySelector('audio'));
+  const field = body.querySelector('textarea');
+  field.oninput = () => field.setCustomValidity('');
+  body.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const answer = field.value.trim();
+    if (!answer) { field.setCustomValidity('Write an answer before continuing.'); field.reportValidity(); return; }
+    if (step === 0) { initial = answer; [followup,note] = coach(scenario,answer); }
+    if (step === 1) scenarioReply = answer;
+    if (step === 2) {
+      attempts = [...attempts.filter(item => item.id !== scenario.id), {id:scenario.id,first:initial,second:scenarioReply,revision:answer}];
+      try { localStorage.setItem(key,JSON.stringify(attempts)); } catch { storageAvailable = false; }
+      render();
+    }
+    showStep(step + 1);
+  };
+  const title = body.querySelector('h2');
+  title.tabIndex = -1;
+  title.focus();
+}
+let scenarioReply = '';
+screen.addEventListener('click',event => {
+  const button = event.target.closest('[data-start]');
+  if (button) start(button.dataset.start);
+});
+document.querySelector('#close').onclick = () => dialog.close();
+dialog.addEventListener('close',stopCapture);
+window.addEventListener('hashchange',() => { render(); window.scrollTo(0,0); });
+render();

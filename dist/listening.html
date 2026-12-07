@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b31">
+<title>Open Voice · Learning journey</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#173229;background:#f5f7f2;line-height:1.55;--ink:#173b31;--mint:#dff1d7;--line:#dce5da;--muted:#51645b}
+*{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #087355;outline-offset:3px}header{background:#fff;border-bottom:1px solid var(--line)}nav,main{max-width:1160px;margin:auto;padding:0 28px}nav{height:70px;display:flex;align-items:center;justify-content:space-between}a{color:inherit}.brand{text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;background:var(--ink);color:#d9efae;border-radius:50%;width:31px;height:31px;font-size:19px}.navlabel{color:var(--muted);font-size:14px}
+.hero{position:relative;overflow:hidden;margin:30px 0;background:#173b31;color:#fff;border-radius:24px;padding:40px 46px;min-height:238px}.hero:after{content:"";position:absolute;pointer-events:none;width:460px;height:460px;right:-95px;top:-125px;border-radius:50%;background:repeating-radial-gradient(ellipse at center,transparent 0 18px,#a6d28b40 19px 20px,transparent 21px 33px);transform:rotate(-25deg) scaleX(.75);mask-image:linear-gradient(to left,#000 40%,transparent)}.hero>*{position:relative;z-index:1}.hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(38px,6vw,66px);line-height:1.03;margin:8px 0 14px;letter-spacing:-.045em}.hero p{max-width:500px;color:#e4f0e4;margin:0}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:13px;color:#d8edac}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:26px;align-items:start;margin-bottom:45px}h2,h3,p{margin-top:0}h2{letter-spacing:-.045em;font-size:30px;margin-bottom:5px}.intro,.muted{color:var(--muted)}.path{padding:0;margin:20px 0;list-style:none;position:relative}.path:before{content:"";position:absolute;left:20px;top:30px;bottom:30px;width:2px;background:var(--line)}.path li{position:relative;margin-bottom:9px}.stage{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;color:var(--ink);padding:0}.node{display:grid;place-items:center;align-self:center;width:42px;height:42px;border-radius:50%;background:#e7eee5;border:2px solid #f5f7f2;font-weight:750}.tile{display:block;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:white}.stage[aria-current=true] .tile{border-color:#468665;background:#edf6e9}.stage[aria-current=true] .node{color:white;background:var(--ink)}.stage strong,.stage small{display:block}.stage small{font-size:14px;color:var(--muted)}.side{background:white;border:1px solid var(--line);border-radius:19px;padding:23px;position:sticky;top:15px}.side h3{font-size:23px;letter-spacing:-.03em;margin:11px 0 6px}.side p{margin-bottom:14px}.chip{background:var(--mint);border-radius:20px;padding:4px 10px;font-size:13px;font-weight:700;display:inline-block}.progress{height:7px;background:#e9efe7;border-radius:20px;overflow:hidden;margin:8px 0 20px}.progress span{display:block;background:#427e58;height:100%;width:0}.primary,.secondary{padding:10px 15px;border-radius:9px;font-weight:700}.primary{background:var(--ink);color:white;border:1px solid var(--ink)}.secondary{background:white;color:var(--ink);border:1px solid #9baba0}.side .primary{width:100%}.side .goal{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);font-size:14px}.stage:hover .tile,.secondary:hover{background:#edf6e9}.primary:hover{background:#285847}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;width:min(640px,calc(100% - 24px));max-height:90dvh;color:#173229}dialog::backdrop{background:#102d24a6}article{padding:25px}.dialoghead{display:flex;align-items:start;justify-content:space-between;gap:12px}.close{background:#edf3eb;border:0;border-radius:50%;width:38px;height:38px;flex:none;color:var(--ink);font-size:23px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:700;margin-bottom:6px}label.option{display:block;padding:8px 0}textarea{width:100%;min-height:95px;padding:10px;border:1px solid #9aaba0;border-radius:8px;background:#fcfdfb;color:inherit;margin:7px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:650}.feedback{background:#eaf5e6;border-radius:10px;padding:12px;margin-top:14px}.error{color:#8b201a}.feedback p:last-child{margin-bottom:0}blockquote{margin:8px 0;padding-left:14px;border-left:3px solid #73937d}
+@media(max-width:720px){nav,main{padding:0 16px}.hero{padding:28px 25px;margin:18px 0 24px;min-height:0}.layout{grid-template-columns:1fr;gap:12px}.side{position:static;grid-row:1}.path{margin-top:12px}.hero:after{right:-240px}.navlabel{font-size:13px}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="./"><span class="mark" aria-hidden="true">◉</span>Open Voice</a><span class="navlabel">Learning journey</span></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">English &amp; personal growth</div><h1>Find your voice.</h1><p>Practice how you listen, think, and speak in English, from sharing an opinion to presenting your first project.</p></section>
+<div class="layout">
+<section aria-labelledby="journey"><h2 id="journey">Your learning path</h2><p class="intro">Explore each stage and see what you’ll learn to do.</p><ol class="path" id="path"></ol></section>
+<aside class="side" aria-labelledby="currentTitle"><span class="chip" id="status"></span><h3 id="currentTitle"></h3><p id="description"></p><p class="muted" id="progressText"></p><div class="progress" aria-hidden="true"><span id="bar"></span></div><button class="primary" id="start"></button><div class="goal"><strong>What you’ll practice</strong><br><span id="goal"></span></div></aside>
+</div>
+</main>
+<dialog id="lesson"><article><div class="dialoghead"><div><div class="chip" id="stepLabel"></div><h2 id="lessonTitle">Choose a venue</h2></div><button class="close" id="close" aria-label="Close lesson">×</button></div><div id="lessonBody"></div></article></dialog>
+<script>
+const stages = [
+  ['Find your voice','Listen, summarize, and share an opinion','Practice a real conversation about a student event.','Listening for details, stating an opinion, and responding when the situation changes.'],
+  ['Think and decide','Evaluate evidence and explain a trade-off','Compare two options using incomplete information, then revisit your decision when new evidence arrives.','Separate facts from assumptions and explain what would change your mind.'],
+  ['Present yourself','Interviews, networking, and presentations','Prepare a short project pitch and adapt it for a recruiter and a nontechnical audience.','Use STAR to describe your contribution and answer an unexpected follow-up.'],
+  ['Work with people','Teamwork, feedback, and conflict','Practice a disagreement about roles and deadlines, then agree on who owns the next step.','Listen actively, clarify the disagreement, and give specific feedback.'],
+  ['Take initiative','Productivity, boundaries, and managing up','Respond to conflicting requests and flag a delivery risk early.','Set a SMART goal, clarify priorities, and negotiate a realistic commitment.'],
+  ['Operate professionally','Adaptability, ethics, and customer care','Respond to a process change and explain an ethical concern to the right person.','Adapt your tone, check expectations, and communicate a responsible next step.'],
+  ['Deliver a project','Planning, delivery, and final Q&A','Take a small project from brief to presentation, then defend a decision in Q&A.','Manage scope, time, cost, and risk while keeping teammates informed.']
+];
+const byId = id => document.getElementById(id);
+const dialog = byId('lesson');
+const clip = 'Hi! We need a room for Friday’s student showcase. The library is free, but it holds only twenty people. The student centre holds forty and costs six hundred Egyptian pounds. We have twenty-eight confirmed guests, and our room budget is seven hundred pounds. Can you recommend a venue today?';
+const storageKey = 'open-voice-progress-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+let selected = 0;
+let step = 0;
+const showPath = () => {
+  byId('path').innerHTML = stages.map(([title, detail], index) =>
+    '<li><button class="stage" data-index="' + index + '" aria-current="' + (index === selected) + '"><span class="node">' + (index === 0 && saved.complete ? '✓' : index + 1) + '</span><span class="tile"><strong>' + title + '</strong><small>' + detail + '</small></span></button></li>'
+  ).join('');
+  const [title, , description, goal] = stages[selected];
+  byId('currentTitle').textContent = title;
+  byId('description').textContent = description;
+  byId('goal').textContent = goal;
+  byId('status').textContent = selected ? 'Stage preview' : saved.complete ? 'Practice completed' : 'First practice';
+  byId('progressText').textContent = saved.complete ? '1 of 1 available lessons completed' : '0 of 1 available lessons completed';
+  byId('bar').style.width = saved.complete ? '100%' : '0%';
+  byId('start').textContent = selected ? 'Go to first practice' : saved.complete ? 'Practice again' : 'Start practice';
+};
+byId('path').addEventListener('click', event => {
+  const button = event.target.closest('[data-index]');
+  if (!button) return;
+  selected = Number(button.dataset.index);
+  showPath();
+  byId('path').querySelector('[data-index="' + selected + '"]').focus();
+  if (window.matchMedia('(max-width: 720px)').matches) byId('currentTitle').scrollIntoView({block:'center'});
+});
+byId('start').addEventListener('click', () => {
+  if (selected) { selected = 0; showPath(); return; }
+  step = 0;
+  renderLesson();
+  dialog.showModal();
+});
+byId('close').onclick = () => dialog.close();
+dialog.addEventListener('close', () => window.speechSynthesis?.cancel());
+function renderLesson() {
+  byId('stepLabel').textContent = ['Listen and summarize','Share your opinion','Respond to a change','Reflect and finish','Practice complete'][step];
+  const body = byId('lessonBody');
+  const contents = [
+    '<p>Listen to a teammate’s voice note. Capture the main request, guest count, and budget in your own words.</p><button class="secondary" type="button" id="play">Play voice note</button><details><summary>Show transcript</summary><blockquote id="transcript"></blockquote></details><label for="response"><strong>Your summary</strong></label><textarea id="response" required></textarea><fieldset><legend>How many guests are confirmed?</legend><label class="option"><input type="radio" name="guests" value="20" required> 20</label><label class="option"><input type="radio" name="guests" value="28" required> 28</label><label class="option"><input type="radio" name="guests" value="40" required> 40</label></fieldset>',
+    '<p>Recommend a venue. Explain how its capacity and cost affect your decision.</p><details><summary>Show venue details</summary><blockquote>Library: 20 seats, free. Student centre: 40 seats, EGP 600. Expected: 28 guests. Budget: EGP 700.</blockquote></details><label for="response"><strong>Your recommendation</strong></label><textarea id="response" required></textarea>',
+    '<p><strong>Your teammate replies:</strong> “The budget has dropped to EGP 400, and all 28 guests still need to attend. What should we do?”</p><label for="response"><strong>Your reply</strong></label><textarea id="response" required placeholder="Acknowledge what changed, then suggest a next step or ask a clarifying question."></textarea>',
+    '<p>You summarized a request, made a recommendation, and adapted it when the constraints changed.</p><label for="response"><strong>What would you do earlier next time?</strong></label><textarea id="response" required></textarea>',
+    '<p>Your practice and responses are saved in this browser.</p><p><strong>On your own:</strong> Explain your final recommendation aloud in 30 seconds without reading your draft.</p><button class="primary" id="finish">Back to the learning path</button>'
+  ];
+  if (step === 4) {
+    body.innerHTML = contents[step];
+    byId('finish').onclick = () => dialog.close();
+    byId('finish').focus();
+    return;
+  }
+  body.innerHTML = '<form id="activity">' + contents[step] + '<div class="actions"><button class="primary" id="check">' + (step === 3 ? 'Complete practice' : 'Check my response') + '</button><button class="secondary" id="next" type="button" hidden>Continue</button></div><div id="feedback" role="status" aria-live="polite"></div></form>';
+  const response = byId('response');
+  response.value = saved['step' + step] || '';
+  if (step === 0) {
+    byId('transcript').textContent = clip;
+    const play = byId('play');
+    play.onclick = () => {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        play.disabled = true;
+        play.textContent = 'Audio unavailable · use transcript';
+        return;
+      }
+      const message = new SpeechSynthesisUtterance(clip);
+      message.lang = 'en-GB';
+      message.rate = 0.87;
+      message.onerror = () => { play.textContent = 'Audio unavailable · use transcript'; };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(message);
+    };
+  }
+  const next = byId('next');
+  byId('activity').addEventListener('input', () => {
+    next.hidden = true;
+    byId('feedback').replaceChildren();
+  });
+  byId('activity').onsubmit = event => {
+    event.preventDefault();
+    if (!response.value.trim()) { response.focus(); return; }
+    const feedback = byId('feedback');
+    if (step === 0 && new FormData(event.currentTarget).get('guests') !== '28') {
+      feedback.className = 'feedback error';
+      feedback.textContent = 'Try again. The message includes both room capacities and the number of confirmed guests.';
+      return;
+    }
+    saved['step' + step] = response.value.trim();
+    if (step === 3) saved.complete = true;
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
+    if (step === 3) { step = 4; showPath(); renderLesson(); return; }
+    const feedbackText = [
+      'Correct: 28 guests. Check your summary against these facts: Friday showcase, EGP 700 budget, and a venue recommendation needed today.',
+      'Compare your recommendation: the student centre has 40 seats and costs EGP 600, so it meets the original requirements. Did you explain both capacity and cost?',
+      'Check your reply: the library is too small and the student centre is now over budget. A useful next step is to ask about a larger campus room or negotiate a discount.'
+    ];
+    feedback.className = 'feedback';
+    feedback.textContent = feedbackText[step];
+    next.hidden = false;
+  };
+  next.onclick = () => { step += 1; renderLesson(); byId('response').focus(); };
+}
+showPath();
+</script>
+</body>
+</html>
