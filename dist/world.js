@@ -30,11 +30,16 @@ function dailyPanel() {
   const due = pastLessons().filter(({item}) => dueTime(item[0]) <= Date.now()).length;
   return `<section class="habit"><div><h2>Daily goal</h2><p>Aim for one to three lessons a day. Reviews count too.</p><div class="goal-row"><span dir="ltr">${done}/${goal}</span><progress value="${Math.min(done, goal)}" max="${goal}" aria-label="${tr('Daily goal')}"></progress><select id="daily-goal" aria-label="Change daily goal">${[1,2,3].map(n=>`<option value="${n}" ${n===goal?'selected':''}>${n}</option>`).join('')}</select></div></div><div><strong>${streak()}</strong><p>Current streak</p></div><div><strong>${due}</strong><p><a href="#review">Review due</a></p></div></section>`;
 }
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const aiActive = () => Boolean(window.OpenVoiceAI?.available);
 function reviewRoom() {
   const now = Date.now();
   const completed = pastLessons();
   const list = entries => entries.map(({item:[id,title,skill,pal]}) => `<article class="card next">${portrait(pal)}<div><p class="label">${skill} · ${new Date(dueTime(id)).toLocaleDateString(masri?'ar-EG':'en')}</p><h3>${title}</h3></div><button class="button" data-review="${id}">Review lesson</button></article>`).join('');
-  return heading('Review room','Revisit lessons when they’re due, or practice any completed lesson now.') +
+  const synthCard = aiActive()
+    ? `<section class="card ai-panel ai-synth"><div><p class="label" data-english dir="ltr" lang="en">AI ADAPTIVE REVIEW</p><h3>${masri ? 'تحدّي مراجعة مخصّص ليك' : 'Personalized transfer challenge'}</h3><p>${masri ? 'الذكاء الاصطناعي هيولّد تمرين جديد حسب أكتر أخطاء اتكررت معاك.' : 'Generate a fresh scenario targeting your recurring L1→L2 and structure patterns.'}</p></div><button class="button" type="button" id="synthesize-review">${masri ? 'اعمل تحدّي جديد' : 'Generate targeted challenge'}</button></section>`
+    : '';
+  return heading('Review room','Revisit lessons when they’re due, or practice any completed lesson now.') + synthCard +
     (completed.length ? `<section class="review-list"><h2>Due now</h2>${list(completed.filter(({item})=>dueTime(item[0])<=now)) || '<p>Nothing is due right now.</p>'}<h2>Coming up</h2>${list(completed.filter(({item})=>dueTime(item[0])>now))}</section>` : '<p>Finish a lesson to start your review queue.</p>');
 }
 let recorder;
@@ -100,8 +105,11 @@ function renderScreen() {
   }
   if (section === 'progress') {
     main.innerHTML = heading('Your progress',persistent ? 'Your completed lessons and practice notes are saved in this browser.' : 'Browser storage is unavailable. Your progress is available during this visit.') +
-      `<div class="stats"><div><strong>${completed}/${all.length}</strong> lessons complete</div><div><strong>${skills.filter(skill=>all.some(({item})=>item[2]===skill && progress[item[0]])).length}/${skills.length}</strong> skills practiced</div></div>` + map() +
+      `<div class="stats"><div><strong>${completed}/${all.length}</strong> lessons complete</div><div><strong>${skills.filter(skill=>all.some(({item})=>item[2]===skill && progress[item[0]])).length}/${skills.length}</strong> skills practiced</div></div>` +
+      (aiActive() ? `<section class="block" id="ai-memory-section"><div class="card ai-panel"><p class="label" data-english dir="ltr" lang="en">AI LEARNER MEMORY &amp; TELEMETRY</p><p id="ai-memory-body" data-english dir="ltr" lang="en">Loading learner error graph and latency metrics…</p></div></section>` : '') +
+      map() +
       `<section class="block"><h2>Practice history</h2><div id="history"></div>${old().length?'<p><a href="conversation.html#progress">View earlier conversation practice</a></p>':''}</section>`;
+    if (aiActive()) hydrateAIMemory();
     const history = document.querySelector('#history');
     if (!completed) history.textContent = 'Your completed lessons will appear here.';
     for (const {item:[id,title]} of all.filter(({item})=>progress[item[0]]).sort((a,b)=>progress[b.item[0]].date-progress[a.item[0]].date)) {
@@ -151,7 +159,7 @@ function openLesson(id, isReview = false) {
     ${listening?`<details><summary>Show transcript</summary><p data-english dir="ltr" lang="en">${model}</p></details>`:`<p data-english dir="ltr" lang="en">${model}</p>`}<p id="audio-status" aria-live="polite"></p></div>
   <fieldset><legend data-english dir="ltr" lang="en">${question}</legend>${options.map((option,i)=>`<button class="choice" data-english dir="ltr" lang="en" data-option="${i}">${option}</button>`).join('')}</fieldset><p id="feedback" role="status"></p>
   <section id="apply" hidden><h3>Your turn</h3><p data-english dir="ltr" lang="en">${prompt}</p>${masri ? `<p class="lesson-help">${arabicHelp[id]}</p>` : ''}${spoken?'<button id="record" class="chip">Record yourself</button><p id="record-status" role="status"></p><audio id="playback" controls hidden></audio>':''}
-  <label for="response">${spoken?'Practice notes (optional with a recording)':'Your response'}</label><textarea id="response" dir="auto" lang="en" rows="3"></textarea><p id="save-status" role="status"></p><button class="button" id="complete">Finish lesson</button></section>`;
+  <label for="response">${spoken?'Practice notes (optional with a recording)':'Your response'}</label><textarea id="response" dir="auto" lang="en" rows="3"></textarea><p id="save-status" role="status"></p><div class="ai-actions"><button class="button" id="complete">Finish lesson</button>${aiActive()?`<button class="chip ai-btn" type="button" id="ask-ai">${masri?'اسأل الشخصيات':'Ask AI Pals for feedback'}</button>`:''}</div><div id="ai-feedback" aria-live="polite"></div></section>`;
   const query = selector => content.querySelector(selector);
   localize(content);
   const pose = state => {
@@ -239,6 +247,23 @@ function openLesson(id, isReview = false) {
     localize(content);
     query('.celebrate button').focus();
   };
+  const askAi = query('#ask-ai');
+  if (askAi) askAi.onclick = async () => {
+    const note = query('#response').value.trim();
+    const box = query('#ai-feedback');
+    if (!note) { query('#save-status').textContent = tr('Add a response before finishing.'); query('#response').focus(); return; }
+    askAi.disabled = true;
+    pose('thinking');
+    box.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">Pip, Finn, and Milo are reviewing your answer…</p>`;
+    try {
+      const res = await window.OpenVoiceAI.evaluateLesson(id, note, masri ? 'ar-EG' : 'en');
+      pose(res.pal_expression || 'hint');
+      box.innerHTML = renderAIFeedbackCard(res);
+    } catch {
+      pose('recover');
+      box.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">AI feedback is temporarily unavailable — you can still finish the lesson.</p>`;
+    } finally { askAi.disabled = false; }
+  };
   dialog.showModal();
 }
 dialog.addEventListener('close', () => {
@@ -254,6 +279,7 @@ dialog.addEventListener('close', () => {
   (main.querySelector(`[${selector}="${finishedId}"]`) || main).focus({preventScroll:true});
 });
 main.addEventListener('click', event => {
+  if (event.target.closest('#synthesize-review')) { openSynthesizedReview(); return; }
   const trigger = event.target.closest('[data-lesson], [data-review]');
   if (trigger) openLesson(trigger.dataset.lesson || trigger.dataset.review, Boolean(trigger.dataset.review));
 });
@@ -272,6 +298,84 @@ main.addEventListener('change', event => {
   render();
   document.querySelector('#daily-goal')?.focus();
 });
+function renderAIFeedbackCard(res) {
+  const g = res.diagnostics?.grammar || {};
+  const a = res.diagnostics?.argument || {};
+  const f = res.diagnostics?.fluency || {};
+  const sc = res.bilingual_scaffold || {};
+  const tiers = [...new Set((res.telemetry_nodes || []).filter(n => n.tier !== 'deterministic').map(n => n.tier))].join(' / ');
+  const provider = (res.telemetry_nodes || []).find(n => n.provider)?.provider || 'local';
+  const errItems = (g.errors || []).map(err =>
+    `<li><strong>${esc(err.span)}</strong> → <span class="ai-fix">${esc(err.correction)}</span>${err.is_l1_arabic_transfer ? ' <span class="ai-tag">L1→L2</span>' : ''}<br><small>${esc(err.explanation)}</small></li>`
+  ).join('');
+  const stressTags = (f.stress_focus_words || []).map(w => `<span class="ai-tag">${esc(w)}</span>`).join(' ');
+  return `<div class="ai-feedback-card" data-english dir="ltr" lang="en">
+    <div class="ai-score-row">
+      <span class="ai-score-badge">Score: ${Math.round((res.overall_score || 0) * 100)}%</span>
+      ${a.estimated_cefr ? `<span class="ai-cefr-badge">CEFR ${esc(a.estimated_cefr)}</span>` : ''}
+      <span class="ai-telemetry-pill">${esc(provider)} · ${Math.round(res.total_latency_ms || 0)} ms${tiers ? ` · ${esc(tiers)}` : ''}</span>
+    </div>
+    <div class="ai-grid">
+      <div class="ai-box"><strong>Pip · Grammar (${Math.round((g.score || 0) * 100)}%)</strong><p>${esc(g.praise || '')} ${esc(g.tip || '')}</p>${errItems ? `<ul>${errItems}</ul>` : ''}${g.corrected_sentence ? `<p class="ai-model-line"><em>Clean:</em> ${esc(g.corrected_sentence)}</p>` : ''}</div>
+      <div class="ai-box"><strong>Finn · Structure (${Math.round((a.score || 0) * 100)}%)</strong><p>${esc(a.strength || '')}</p><p><small>Next: ${esc(a.next_improvement || '')}</small></p></div>
+      <div class="ai-box"><strong>Milo · Fluency (${Math.round((f.score || 0) * 100)}%)</strong><p>${esc(f.clarity_feedback || '')}</p>${stressTags ? `<p>Stress: ${stressTags}</p>` : ''}${f.natural_upgrade ? `<p class="ai-model-line"><em>Upgrade:</em> ${esc(f.natural_upgrade)}</p>` : ''}</div>
+    </div>
+    ${sc.needed && sc.masri_hint ? `<div class="lesson-help ai-masri" dir="rtl" lang="ar-EG"><strong>تلميح بالمصري:</strong> ${esc(sc.masri_hint)}${sc.english_starter ? `<div dir="ltr" lang="en"><small>Starter: <em>${esc(sc.english_starter)}</em></small></div>` : ''}</div>` : ''}
+  </div>`;
+}
+async function openSynthesizedReview() {
+  const btn = document.querySelector('#synthesize-review');
+  if (btn) btn.disabled = true;
+  try {
+    const data = await window.OpenVoiceAI.synthesizeReview(masri ? 'ar-EG' : 'en');
+    const l = data.lesson;
+    content.innerHTML = `<div class="lesson-top"><span class="label" data-english dir="ltr" lang="en">AI Adaptive Review · Target: ${esc((l.target_error_categories || []).join(', '))}</span><form method="dialog"><button class="icon" aria-label="Close lesson">×</button></form></div>
+    <div class="coach"><img src="${expression(l.pal_id || 'pip', 'greeting')}" alt="${esc(pals[l.pal_id || 'pip'][0])}"><div><h2 id="lesson-title">${esc(masri ? l.masri_title : l.title)}</h2><p data-english dir="ltr" lang="en">${esc(l.scenario_context)}</p></div></div>
+    <div class="model"><p data-english dir="ltr" lang="en">${esc(l.model_response)}</p></div>
+    <fieldset><legend data-english dir="ltr" lang="en">${esc(l.check_question)}</legend>${(l.check_options || []).map((opt, i) => `<button class="choice" data-english dir="ltr" lang="en" data-synth-opt="${i}">${esc(opt)}</button>`).join('')}</fieldset>
+    <p id="synth-feedback" role="status"></p>
+    <section id="synth-apply" hidden><h3>${masri ? 'دورك' : 'Your turn'}</h3><p data-english dir="ltr" lang="en">${esc(l.prompt)}</p><p class="lesson-help" dir="rtl" lang="ar-EG">${esc(l.masri_hint)}</p><textarea id="synth-response" dir="auto" lang="en" rows="3"></textarea><button class="button" type="button" id="synth-eval">${masri ? 'اسأل الشخصيات' : 'Check with AI Pals'}</button><div id="synth-ai-out"></div></section>`;
+    for (const optBtn of content.querySelectorAll('[data-synth-opt]')) {
+      optBtn.onclick = () => {
+        const right = Number(optBtn.dataset.synthOpt) === l.correct_index;
+        content.querySelector('#synth-feedback').textContent = right ? (masri ? '✓ تمام! جرّب تستخدمه دلوقتي.' : '✓ Spot on! Now try your own response.') : (masri ? 'جرّب تاني.' : 'Try again — look at the model above.');
+        if (right) {
+          optBtn.classList.add('right');
+          for (const b of content.querySelectorAll('[data-synth-opt]')) b.disabled = true;
+          content.querySelector('#synth-apply').hidden = false;
+        }
+      };
+    }
+    content.querySelector('#synth-eval').onclick = async () => {
+      const text = content.querySelector('#synth-response').value.trim();
+      if (!text) return;
+      const out = content.querySelector('#synth-ai-out');
+      out.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">Evaluating your targeted review…</p>`;
+      const res = await window.OpenVoiceAI.evaluateLesson('intro', text, masri ? 'ar-EG' : 'en');
+      out.innerHTML = renderAIFeedbackCard(res);
+    };
+    dialog.showModal();
+  } catch {
+    if (btn) btn.textContent = masri ? 'تعذّر توليد التحدّي' : 'Could not generate challenge';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function hydrateAIMemory() {
+  const body = document.querySelector('#ai-memory-body');
+  if (!body) return;
+  try {
+    const [profile, telemetry] = await Promise.all([window.OpenVoiceAI.getProfile(), window.OpenVoiceAI.getTelemetry()]);
+    const errs = profile.top_error_patterns || [];
+    const errHtml = errs.length
+      ? `<div class="ai-error-list">${errs.map(e => `<div class="ai-error-row"><div><strong>${esc(e.category)}</strong>${e.is_l1_arabic_transfer ? ' <span class="ai-tag">L1→L2</span>' : ''}<br><small>Seen ${e.count}× · Latest: ${esc(e.latest_example)} → ${esc(e.latest_correction)}</small></div><div class="ai-mastery"><progress value="${Math.round(e.mastery_score * 100)}" max="100"></progress><span>${Math.round(e.mastery_score * 100)}%</span></div></div>`).join('')}</div>`
+      : `<p>Complete a lesson with AI feedback to populate your semantic L1→L2 error graph.</p>`;
+    const tierSummary = Object.entries(telemetry.by_tier || {}).map(([tier, s]) => `${esc(tier)}: ${s.calls} calls (${Math.round(s.avg_latency_ms)} ms avg)`).join(' · ');
+    body.innerHTML = `<div class="stats ai-stats"><div><strong>${esc(profile.profile?.estimated_cefr || 'A2')}</strong> estimated CEFR</div><div><strong>${telemetry.total_runs || 0}</strong> agent runs</div><div><strong>${Math.round(telemetry.p50_latency_ms || 0)} ms</strong> P50</div><div><strong>${Math.round(telemetry.p95_latency_ms || 0)} ms</strong> P95</div><div><strong>$${Number(telemetry.total_cost_usd || 0).toFixed(5)}</strong> total cost</div></div>${errHtml}${tierSummary ? `<p class="ai-telemetry-line"><small>Model tiers — ${tierSummary}</small></p>` : ''}`;
+  } catch {
+    body.textContent = 'AI telemetry is unavailable right now.';
+  }
+}
 const language = document.querySelector('#language');
 const localizedShell = [...document.querySelectorAll('nav a, .skip, footer')].map(el=>[el,el.textContent]);
 function updateLocale() {
@@ -292,3 +396,8 @@ updateLocale();
 window.addEventListener('hashchange', () => { if (location.hash === '#main') return; render(); window.scrollTo(0,0); main.focus({preventScroll:true}); });
 window.addEventListener('pageshow', render);
 render();
+if (window.OpenVoiceAI) {
+  window.OpenVoiceAI.checkHealth().then(ok => {
+    if (ok && !dialog.open) render();
+  });
+}

@@ -44,12 +44,167 @@ function render() {
 }
 let scenario, initial, followup, note, audioUrl, recording, capture;
 let generation = 0;
-function start(id) {
+let aiSessionId = null;
+let aiHistory = [];
+let aiGoals = [];
+let aiAchieved = [];
+const activeLocale = () => { try { return localStorage.getItem('open-voice-language') === 'ar-EG' ? 'ar-EG' : 'en'; } catch { return 'en'; } };
+async function start(id) {
   scenario = scenarios.find(item => item.id === id);
   if (!scenario) return;
   initial = followup = note = '';
+  scenarioReply = '';
+  aiSessionId = null;
+  aiHistory = [];
+  aiGoals = [];
+  aiAchieved = [];
   dialog.showModal();
+  if (window.OpenVoiceAI) {
+    const ok = await window.OpenVoiceAI.checkHealth();
+    if (ok) {
+      try {
+        const session = await window.OpenVoiceAI.startSession({
+          mode: 'conversation',
+          itemId: scenario.id,
+          locale: activeLocale(),
+        });
+        aiSessionId = session.session_id;
+        aiGoals = session.goals || [];
+        aiHistory = [{role:'assistant', content: session.opening_prompt, pal: session.pal_name || 'AI Pal'}];
+        renderAISession(session);
+        return;
+      } catch {
+        aiSessionId = null;
+      }
+    }
+  }
   showStep(0);
+}
+function renderAISession(session, lastTurn = null) {
+  stopCapture();
+  document.querySelector('#lessonLabel').textContent = `Live AI · ${scenario.topic} · ${session.pal_name || 'Pal'}`;
+  const goalsHtml = aiGoals.length
+    ? `<div class="ai-goals">${aiGoals.map(g => `<span class="ai-goal ${aiAchieved.includes(g)?'met':''}">${aiAchieved.includes(g)?'✓ ':''}${escapeText(g)}</span>`).join('')}</div>`
+    : '';
+  const chatHtml = aiHistory.map(m =>
+    `<div class="ai-msg ${m.role === 'user' ? 'user' : 'bot'}"><small>${escapeText(m.role === 'user' ? 'You' : (m.pal || 'Pal'))}</small><p>${escapeText(m.content)}</p></div>`
+  ).join('');
+  let diagHtml = '';
+  if (lastTurn) {
+    const g = lastTurn.diagnostics?.grammar || {};
+    const a = lastTurn.diagnostics?.argument || {};
+    const f = lastTurn.diagnostics?.fluency || {};
+    const sc = lastTurn.bilingual_scaffold || {};
+    diagHtml = `<div class="ai-rubric">
+      <div class="ai-rubric-head"><strong>Score ${Math.round((lastTurn.overall_score || 0) * 100)}%</strong><span>CEFR ${escapeText(a.estimated_cefr || 'A2')}</span><span class="ai-lat">${Math.round(lastTurn.total_latency_ms || 0)} ms</span></div>
+      <div class="ai-rubric-grid">
+        <div><strong>Pip (Grammar ${Math.round((g.score || 0) * 100)}%)</strong><br>${escapeText(g.tip || g.praise || '')}</div>
+        <div><strong>Finn (Structure ${Math.round((a.score || 0) * 100)}%)</strong><br>${escapeText(a.next_improvement || a.strength || '')}</div>
+        <div><strong>Milo (Fluency ${Math.round((f.score || 0) * 100)}%)</strong><br>${escapeText(f.clarity_feedback || '')}</div>
+      </div>
+      ${sc.needed && sc.masri_hint ? `<p class="ai-masri" dir="rtl" lang="ar-EG"><strong>تلميح بالمصري:</strong> ${escapeText(sc.masri_hint)}</p>` : ''}
+    </div>`;
+  }
+  const doneBtn = `<button type="button" class="btn secondary" id="aiFinish">Finish &amp; save</button>`;
+  body.innerHTML = `<h2 id="lessonTitle">${escapeText(scenario.title)}</h2>
+    ${goalsHtml}
+    <div class="ai-chat" id="aiChat">${chatHtml}</div>
+    <div class="ai-pipeline" id="aiPipeline" aria-live="polite"></div>
+    ${diagHtml}
+    <form id="aiForm">
+      <div class="actions">
+        <button type="button" class="btn secondary" id="listenLast">Play last reply</button>
+        <button type="button" class="btn secondary" id="record">Record my voice</button>
+      </div>
+      <audio class="record" controls hidden></audio>
+      <p class="message" role="status"></p>
+      <label for="answer">Your turn in English</label>
+      <textarea id="answer" required maxlength="1600" placeholder="Reply naturally — Pip, Finn, and Milo analyze your answer in parallel."></textarea>
+      <div class="actions">
+        <button class="btn" id="aiSend">${lastTurn?.session_complete ? 'Send another reply' : 'Send reply'}</button>
+        ${doneBtn}
+      </div>
+    </form>`;
+  const status = body.querySelector('[role=status]');
+  const lastBot = [...aiHistory].reverse().find(m => m.role === 'assistant');
+  body.querySelector('#listenLast').onclick = () => { if (lastBot) speak(lastBot.content, status); };
+  const record = body.querySelector('#record');
+  record.onclick = () => toggleRecording(record, status, body.querySelector('audio'));
+  const chat = body.querySelector('#aiChat');
+  chat.scrollTop = chat.scrollHeight;
+  body.querySelector('#aiFinish').onclick = () => {
+    const userMsgs = aiHistory.filter(m => m.role === 'user').map(m => m.content);
+    if (userMsgs.length) {
+      attempts = [
+        ...attempts.filter(item => item.id !== scenario.id),
+        {
+          id: scenario.id,
+          first: userMsgs[0] || '',
+          second: userMsgs[1] || '',
+          revision: userMsgs[userMsgs.length - 1] || '',
+        },
+      ];
+      try { localStorage.setItem(key, JSON.stringify(attempts)); } catch { storageAvailable = false; }
+      render();
+    }
+    dialog.close();
+    location.hash = 'progress';
+  };
+  const field = body.querySelector('#answer');
+  field.focus();
+  body.querySelector('#aiForm').onsubmit = async event => {
+    event.preventDefault();
+    const answer = field.value.trim();
+    if (!answer) return;
+    if (!initial) initial = answer;
+    else if (!scenarioReply) scenarioReply = answer;
+    const sendBtn = body.querySelector('#aiSend');
+    const pipe = body.querySelector('#aiPipeline');
+    sendBtn.disabled = true;
+    pipe.innerHTML = '';
+    const badges = {};
+    const mark = (name, label) => {
+      if (!badges[name]) {
+        const el = document.createElement('span');
+        el.className = 'ai-node-pill';
+        pipe.appendChild(el);
+        badges[name] = el;
+      }
+      badges[name].textContent = '✓ ' + label;
+    };
+    try {
+      const turn = await window.OpenVoiceAI.streamTurn(
+        aiSessionId,
+        { mode: 'conversation', itemId: scenario.id, userInput: answer, locale: activeLocale() },
+        (evt, data) => {
+          if (evt === 'node_update') {
+            const labels = {
+              orchestrator: 'Orchestrator',
+              guardrails: 'Guardrails',
+              dispatch: 'Parallel fan-out',
+              roleplay_actor: session.pal_name || 'Actor',
+              pip_grammar: 'Pip',
+              finn_argument: 'Finn',
+              milo_fluency: 'Milo',
+              bilingual_scaffold: 'Masri Hint',
+              memory_consolidator: 'Memory',
+              safe_redirect: 'Safe Redirect',
+            };
+            mark(data.node, labels[data.node] || data.node);
+          }
+        }
+      );
+      if (turn) {
+        aiHistory.push({role:'user', content: answer});
+        aiHistory.push({role:'assistant', content: turn.reply, pal: session.pal_name || 'Pal'});
+        aiAchieved = turn.goals_achieved || aiAchieved;
+        renderAISession(session, turn);
+      }
+    } catch {
+      status.textContent = 'Connection lost — switching to local offline practice.';
+      sendBtn.disabled = false;
+    }
+  };
 }
 function coach(item, answer) {
   const reason = /\b(because|since|so that|the reason|as a result)\b/i.test(answer);

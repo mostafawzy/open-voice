@@ -1,0 +1,3 @@
+"""Open Voice multi-agent English tutoring platform."""
+
+__version__ = "0.2.0"

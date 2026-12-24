@@ -1,0 +1,1275 @@
+{
+  "pals": {
+    "pip": {
+      "id": "pip",
+      "name": "Pip",
+      "role": "Grammar detective",
+      "masri_role": "محلّلة القواعد",
+      "line": "Look for the clue. What changed?",
+      "masri_line": "بص على التلميح. إيه اللي اتغيّر؟"
+    },
+    "teddy": {
+      "id": "teddy",
+      "name": "Teddy",
+      "role": "Conversation partner",
+      "masri_role": "صاحب المحادثة",
+      "line": "Take your time. We can start with one sentence.",
+      "masri_line": "خد وقتك. ممكن نبدأ بجملة واحدة."
+    },
+    "echo": {
+      "id": "echo",
+      "name": "Echo",
+      "role": "Listening enthusiast",
+      "masri_role": "بيحب السماع",
+      "line": "Listen once for the main idea, then replay for the details.",
+      "masri_line": "اسمع مرة عشان تعرف الفكرة، وبعدين اسمع تاني عشان التفاصيل."
+    },
+    "cleo": {
+      "id": "cleo",
+      "name": "Cleo",
+      "role": "Word collector",
+      "masri_role": "بتجمع التعبيرات",
+      "line": "Where else could you use that phrase?",
+      "masri_line": "ممكن تستخدم التعبير ده في موقف تاني إزاي؟"
+    },
+    "sprout": {
+      "id": "sprout",
+      "name": "Sprout",
+      "role": "Learning buddy",
+      "masri_role": "صاحب التعلّم",
+      "line": "I’ll go first. Then we can try it together.",
+      "masri_line": "هبدأ أنا. وبعد كده نجرّب سوا."
+    },
+    "sunny": {
+      "id": "sunny",
+      "name": "Sunny",
+      "role": "Role-play host",
+      "masri_role": "مقدّمة المواقف",
+      "line": "I’ll set the scene. You take it from there!",
+      "masri_line": "هقولك الموقف، وإنت كمّل!"
+    },
+    "lulu": {
+      "id": "lulu",
+      "name": "Lulu",
+      "role": "Reflective writer",
+      "masri_role": "صاحبة الكتابة",
+      "line": "Which detail would make the sentence clearer?",
+      "masri_line": "إيه التفصيلة اللي هتخلّي الجملة أوضح؟"
+    },
+    "finn": {
+      "id": "finn",
+      "name": "Finn",
+      "role": "Discussion host",
+      "masri_role": "مقدّم النقاش",
+      "line": "What example would help someone see your point?",
+      "masri_line": "إيه المثال اللي يخلّي اللي قدامك يفهم رأيك؟"
+    },
+    "milo": {
+      "id": "milo",
+      "name": "Milo",
+      "role": "Pronunciation buddy",
+      "masri_role": "صاحب النُطق",
+      "line": "Try it slowly first. Then say the whole phrase.",
+      "masri_line": "جرّب بالراحة الأول، وبعدين قول التعبير كله."
+    }
+  },
+  "stages": [
+    {
+      "id": "foundations",
+      "name": "Build your foundation",
+      "masri_name": "ابدأ من الأساسيات",
+      "level": "A1–A2",
+      "world_ids": [
+        "everyday",
+        "travel"
+      ]
+    },
+    {
+      "id": "fluency",
+      "name": "Grow your fluency",
+      "masri_name": "اتكلم بطلاقة أكتر",
+      "level": "A2–B1",
+      "world_ids": [
+        "express",
+        "social"
+      ]
+    },
+    {
+      "id": "applied",
+      "name": "Use English in context",
+      "masri_name": "استخدم الإنجليزي في مواقف حقيقية",
+      "level": "B1–B2+",
+      "world_ids": [
+        "study",
+        "work",
+        "independent"
+      ]
+    }
+  ],
+  "worlds": [
+    {
+      "id": "everyday",
+      "name": "Everyday English",
+      "masri_name": "إنجليزي كل يوم",
+      "level": "A1–A2",
+      "color": "mint",
+      "icon": "☀",
+      "summary": "Start conversations, make requests, and talk about your day.",
+      "masri_summary": "ابدأ محادثة، اطلب اللي محتاجه، واتكلم عن يومك.",
+      "units": [
+        {
+          "name": "First conversations",
+          "masri_name": "أول محادثات",
+          "lessons": [
+            {
+              "id": "intro",
+              "title": "Introduce yourself",
+              "masri_title": "عرّف نفسك",
+              "skill": "Speaking",
+              "pal_id": "sprout",
+              "world_id": "everyday",
+              "unit_name": "First conversations",
+              "cefr_level": "A1–A2",
+              "model": "Hi, I’m Sam. I’m from Cairo. In my free time, I like drawing.",
+              "question": "Which phrase introduces a hobby?",
+              "options": [
+                "I’m from Cairo.",
+                "In my free time, I like drawing.",
+                "Hi, I’m Sam."
+              ],
+              "correct_index": 1,
+              "prompt": "Introduce yourself in three sentences. Include where you’re from and one hobby.",
+              "masri_hint": "عرّف نفسك في تلات جمل. قول إنت منين وإيه هوايتك."
+            },
+            {
+              "id": "follow",
+              "title": "Keep a chat going",
+              "masri_title": "خلّي الكلام يكمّل",
+              "skill": "Speaking",
+              "pal_id": "teddy",
+              "world_id": "everyday",
+              "unit_name": "First conversations",
+              "cefr_level": "A1–A2",
+              "model": "A: I usually cook after work. B: That sounds fun. What do you like to make?",
+              "question": "Which reply asks for more detail?",
+              "options": [
+                "I cook too.",
+                "That’s all.",
+                "What do you like to make?"
+              ],
+              "correct_index": 2,
+              "prompt": "Reply to “I play football on Fridays” with a short reaction and a follow-up question.",
+              "masri_hint": "ردّ على كلامه بجملة قصيرة واسأله سؤال يكمّل المحادثة."
+            }
+          ]
+        },
+        {
+          "name": "Around town",
+          "masri_name": "مشاوير في المدينة",
+          "lessons": [
+            {
+              "id": "cafe",
+              "title": "Order at a café",
+              "masri_title": "اطلب في كافيه",
+              "skill": "Role-play",
+              "pal_id": "sunny",
+              "world_id": "everyday",
+              "unit_name": "Around town",
+              "cefr_level": "A1–A2",
+              "model": "Hi! What can I get you? We’re out of oat milk today.",
+              "question": "Which response politely changes the order?",
+              "options": [
+                "Could I have regular milk instead?",
+                "Give it now.",
+                "I was milk."
+              ],
+              "correct_index": 0,
+              "prompt": "Order a drink, then ask for a different size when the one you want is unavailable.",
+              "masri_hint": "اطلب مشروب، وبعدها اطلب حجم تاني لو الحجم اللي عايزه خلص."
+            },
+            {
+              "id": "meet",
+              "title": "Catch the meeting time",
+              "masri_title": "اسمع معاد المقابلة",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "everyday",
+              "unit_name": "Around town",
+              "cefr_level": "A1–A2",
+              "model": "Let’s meet outside the station at quarter past six. If it rains, wait inside by the ticket machine.",
+              "question": "When will they meet?",
+              "options": [
+                "6:45",
+                "6:15",
+                "5:45"
+              ],
+              "correct_index": 1,
+              "prompt": "Tell a friend the time, place, and backup plan in one short message.",
+              "masri_hint": "ابعت لصاحبك رسالة فيها المعاد والمكان والخطة البديلة."
+            }
+          ]
+        },
+        {
+          "name": "Talk about your day",
+          "masri_name": "اتكلم عن يومك",
+          "lessons": [
+            {
+              "id": "past",
+              "title": "Spot the past tense",
+              "masri_title": "لاحظ زمن الماضي",
+              "skill": "Grammar",
+              "pal_id": "pip",
+              "world_id": "everyday",
+              "unit_name": "Talk about your day",
+              "cefr_level": "A1–A2",
+              "model": "I go to the gym on Mondays. Yesterday, I went after work.",
+              "question": "Which verb fits: Yesterday, I ___ home early?",
+              "options": [
+                "go",
+                "going",
+                "went"
+              ],
+              "correct_index": 2,
+              "prompt": "Write one sentence about a habit and one about what you did yesterday.",
+              "masri_hint": "اكتب جملة عن عادة وجملة عن حاجة عملتها امبارح."
+            },
+            {
+              "id": "stress",
+              "title": "Stress the important word",
+              "masri_title": "شدّد على الكلمة المهمة",
+              "skill": "Pronunciation",
+              "pal_id": "milo",
+              "world_id": "everyday",
+              "unit_name": "Talk about your day",
+              "cefr_level": "A1–A2",
+              "model": "Can we meet on Friday? I mean Saturday, not Friday.",
+              "question": "Which word should stand out when you correct the day?",
+              "options": [
+                "Saturday",
+                "we",
+                "on"
+              ],
+              "correct_index": 0,
+              "prompt": "Say the correction twice. Listen back and check whether the new day stands out.",
+              "masri_hint": "قول تصحيح اليوم مرتين واسمع لو اليوم الجديد واضح."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "express",
+      "name": "Express Yourself",
+      "masri_name": "عبّر عن نفسك",
+      "level": "A2–B1",
+      "color": "peach",
+      "icon": "✦",
+      "summary": "Tell clearer stories, describe feelings, and explain your opinions.",
+      "masri_summary": "احكي حكايات أوضح، وصف إحساسك، واشرح رأيك.",
+      "units": [
+        {
+          "name": "Stories and routines",
+          "masri_name": "الحكايات والعادات",
+          "lessons": [
+            {
+              "id": "sequence",
+              "title": "Put events in order",
+              "masri_title": "رتّب الأحداث",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "express",
+              "unit_name": "Stories and routines",
+              "cefr_level": "A2–B1",
+              "model": "First, I checked the schedule. Then, I called the office. Finally, I booked a new time.",
+              "question": "Which word introduces the last event?",
+              "options": [
+                "Then",
+                "Finally",
+                "First"
+              ],
+              "correct_index": 1,
+              "prompt": "Describe a recent change of plans using first, then, and finally.",
+              "masri_hint": "احكي عن خطة اتغيّرت باستخدام first وthen وfinally."
+            },
+            {
+              "id": "motivation",
+              "title": "Talk about what motivates you",
+              "masri_title": "اتكلم عن اللي بيشجّعك",
+              "skill": "Vocabulary",
+              "pal_id": "cleo",
+              "world_id": "express",
+              "unit_name": "Stories and routines",
+              "cefr_level": "A2–B1",
+              "model": "I keep practicing because I enjoy seeing my progress. My friend practices to earn a certificate.",
+              "question": "Which phrase describes a personal reason?",
+              "options": [
+                "To earn a certificate",
+                "To get a reward",
+                "Because I enjoy seeing my progress"
+              ],
+              "correct_index": 2,
+              "prompt": "Explain one thing that helps you keep going. Use because and give an example.",
+              "masri_hint": "قول إيه اللي بيشجّعك تكمّل. استخدم because وادّي مثال."
+            }
+          ]
+        },
+        {
+          "name": "Feelings and boundaries",
+          "masri_name": "المشاعر والحدود",
+          "lessons": [
+            {
+              "id": "empathy",
+              "title": "Acknowledge how someone feels",
+              "masri_title": "بيّن إنك فاهم شعور اللي قدامك",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "express",
+              "unit_name": "Feelings and boundaries",
+              "cefr_level": "A2–B1",
+              "model": "I’m frustrated. I thought the deadline was next week, and now I’m worried I’ll miss it.",
+              "question": "Which response shows you understood?",
+              "options": [
+                "So the earlier deadline caught you by surprise?",
+                "You never care.",
+                "The deadline is irrelevant."
+              ],
+              "correct_index": 0,
+              "prompt": "Respond in one sentence that acknowledges the feeling and one question that checks what happened.",
+              "masri_hint": "بيّن إنك فاهم إحساس الشخص واسأله سؤال يوضّح اللي حصل."
+            },
+            {
+              "id": "balance",
+              "title": "Set a polite boundary",
+              "masri_title": "حط حدود بأدب",
+              "skill": "Role-play",
+              "pal_id": "teddy",
+              "world_id": "express",
+              "unit_name": "Feelings and boundaries",
+              "cefr_level": "A2–B1",
+              "model": "Could you join a call at eight tonight? I’d like to finish this today.",
+              "question": "Which response sets a boundary and offers an alternative?",
+              "options": [
+                "Whatever.",
+                "I can’t tonight, but I can talk tomorrow morning.",
+                "I am doing a boundary."
+              ],
+              "correct_index": 1,
+              "prompt": "Decline a late call, offer another time, and ask if it works.",
+              "masri_hint": "اعتذر عن مكالمة متأخرة واقترح معاد تاني."
+            }
+          ]
+        },
+        {
+          "name": "Opinions and evidence",
+          "masri_name": "الرأي والدليل",
+          "lessons": [
+            {
+              "id": "opinion",
+              "title": "Give an opinion with an example",
+              "masri_title": "قول رأيك وادّي مثال",
+              "skill": "Speaking",
+              "pal_id": "finn",
+              "world_id": "express",
+              "unit_name": "Opinions and evidence",
+              "cefr_level": "A2–B1",
+              "model": "I’d choose the workshop because we could practice. For example, we could work in pairs.",
+              "question": "Which phrase introduces supporting evidence?",
+              "options": [
+                "I’d choose",
+                "We could",
+                "For example"
+              ],
+              "correct_index": 2,
+              "prompt": "Choose between a class discussion and a group project. Give one reason and one example.",
+              "masri_hint": "اختار بين نقاش ومشروع جماعي وادّي سبب ومثال."
+            },
+            {
+              "id": "evidence",
+              "title": "Separate fact from opinion",
+              "masri_title": "فرّق بين الحقيقة والرأي",
+              "skill": "Reading",
+              "pal_id": "finn",
+              "world_id": "express",
+              "unit_name": "Opinions and evidence",
+              "cefr_level": "A2–B1",
+              "model": "The survey had 60 responses. I think the new schedule is better for everyone.",
+              "question": "Which statement can you verify by counting?",
+              "options": [
+                "The survey had 60 responses.",
+                "The new schedule is better.",
+                "Everyone prefers it."
+              ],
+              "correct_index": 0,
+              "prompt": "Write one verifiable observation about a class or project and one opinion about it.",
+              "masri_hint": "اكتب ملاحظة ممكن تتأكد منها ورأي عن نفس الموضوع."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "English at Work",
+      "masri_name": "الإنجليزي في الشغل",
+      "level": "B1–B2",
+      "color": "violet",
+      "icon": "✹",
+      "summary": "Write for a professional audience, handle interviews, and speak in meetings.",
+      "masri_summary": "اكتب للشغل، رد في الإنترفيو، واتكلم في الاجتماعات.",
+      "units": [
+        {
+          "name": "Career stories",
+          "masri_name": "حكايات من الشغل",
+          "lessons": [
+            {
+              "id": "cv",
+              "title": "Write a stronger CV bullet",
+              "masri_title": "اكتب نقطة أقوى في السي ڤي",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "work",
+              "unit_name": "Career stories",
+              "cefr_level": "B1–B2",
+              "model": "Built a registration form and reduced manual data entry for a team of five.",
+              "question": "Which word starts the bullet with a concrete action?",
+              "options": [
+                "Manual",
+                "Built",
+                "Five"
+              ],
+              "correct_index": 1,
+              "prompt": "Write a CV bullet with an action verb, what you did, and an outcome you can support.",
+              "masri_hint": "ابدأ بفعل واضح واكتب عملت إيه وإيه النتيجة اللي تقدر تثبتها."
+            },
+            {
+              "id": "interview",
+              "title": "Describe your own contribution",
+              "masri_title": "اشرح دورك في المشروع",
+              "skill": "Speaking",
+              "pal_id": "teddy",
+              "world_id": "work",
+              "unit_name": "Career stories",
+              "cefr_level": "B1–B2",
+              "model": "I built the registration form because our team needed to track attendance. We tested it with three classmates before launch.",
+              "question": "What clarifies the speaker’s role?",
+              "options": [
+                "Our team needed to track attendance.",
+                "Before launch.",
+                "I built the registration form."
+              ],
+              "correct_index": 2,
+              "prompt": "Describe your role in a project. Explain one decision you made and its result.",
+              "masri_hint": "احكي عن دورك في مشروع وقرار أخدته ونتيجته."
+            },
+            {
+              "id": "profile",
+              "title": "Write a professional introduction",
+              "masri_title": "عرّف نفسك للشغل",
+              "skill": "Writing",
+              "pal_id": "cleo",
+              "world_id": "work",
+              "unit_name": "Career stories",
+              "cefr_level": "B1–B2",
+              "model": "I’m a junior developer interested in accessible tools. I recently built a site that helps students find workshops.",
+              "question": "Which detail supports the claim about the speaker’s interests?",
+              "options": [
+                "A site that helps students find workshops",
+                "I’m a junior developer",
+                "I’m interested"
+              ],
+              "correct_index": 0,
+              "prompt": "Write a two-sentence profile that connects a real interest with a concrete example.",
+              "masri_hint": "اكتب تعريف من جملتين يربط اهتمامك بمثال حقيقي."
+            }
+          ]
+        },
+        {
+          "name": "Workplace conversations",
+          "masri_name": "محادثات الشغل",
+          "lessons": [
+            {
+              "id": "team",
+              "title": "Flag a deadline risk",
+              "masri_title": "نبّه إن التسليم ممكن يتأخّر",
+              "skill": "Role-play",
+              "pal_id": "sunny",
+              "world_id": "work",
+              "unit_name": "Workplace conversations",
+              "cefr_level": "B1–B2",
+              "model": "We’re on track to show the tested features. The export still has a bug, so I recommend we demo it separately next week.",
+              "question": "Which phrase introduces the proposed action?",
+              "options": [
+                "Still has a bug",
+                "I recommend we",
+                "We’re on track"
+              ],
+              "correct_index": 1,
+              "prompt": "Tell a manager about a risk, explain its impact, and suggest a realistic next step.",
+              "masri_hint": "اشرح خطر ممكن يأخّر الشغل وتأثيره واقترح خطوة عملية."
+            },
+            {
+              "id": "readiness",
+              "title": "Confirm a shift handover",
+              "masri_title": "أكّد تعليمات تسليم الوردية",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "work",
+              "unit_name": "Workplace conversations",
+              "cefr_level": "B1–B2",
+              "model": "Please check the equipment before your shift, then tell the supervisor if anything is missing.",
+              "question": "What should you do after checking the equipment?",
+              "options": [
+                "Start a new shift",
+                "Skip the supervisor",
+                "Report anything missing"
+              ],
+              "correct_index": 2,
+              "prompt": "Repeat the two instructions back in your own words and ask one clarifying question.",
+              "masri_hint": "قول التعليمات بطريقتك واسأل سؤال للتوضيح."
+            },
+            {
+              "id": "priorities",
+              "title": "Negotiate a deadline",
+              "masri_title": "اتّفق على معاد للتسليم",
+              "skill": "Speaking",
+              "pal_id": "teddy",
+              "world_id": "work",
+              "unit_name": "Workplace conversations",
+              "cefr_level": "B1–B2",
+              "model": "I can finish the report today or revise the slides by noon. Which is more urgent?",
+              "question": "Which phrase invites the team to choose a priority?",
+              "options": [
+                "Which is more urgent?",
+                "I can finish",
+                "By noon"
+              ],
+              "correct_index": 0,
+              "prompt": "Offer two realistic options when you have overlapping deadlines and ask which comes first.",
+              "masri_hint": "اقترح اختيارين واقعيين واسأل أنهي واحد أهم."
+            }
+          ]
+        },
+        {
+          "name": "Present and persuade",
+          "masri_name": "اعرض فكرتك وأقنع اللي قدامك",
+          "lessons": [
+            {
+              "id": "present",
+              "title": "Signpost a presentation",
+              "masri_title": "رتّب كلامك في العرض",
+              "skill": "Pronunciation",
+              "pal_id": "milo",
+              "world_id": "work",
+              "unit_name": "Present and persuade",
+              "cefr_level": "B1–B2",
+              "model": "First, I’ll explain the problem. Next, I’ll show our approach. Finally, I’ll take questions.",
+              "question": "Which word signals the move to the second part?",
+              "options": [
+                "Finally",
+                "Next",
+                "First"
+              ],
+              "correct_index": 1,
+              "prompt": "Record a short introduction to a presentation with three clearly signposted parts.",
+              "masri_hint": "سجّل مقدمة قصيرة لعرض وقول هتتكلم عن إيه في كل جزء."
+            },
+            {
+              "id": "decision",
+              "title": "Compare two options",
+              "masri_title": "قارن بين اختيارين",
+              "skill": "Speaking",
+              "pal_id": "finn",
+              "world_id": "work",
+              "unit_name": "Present and persuade",
+              "cefr_level": "B1–B2",
+              "model": "The early slot costs less, whereas the later slot works for more people. I’d choose the later slot because attendance matters most.",
+              "question": "Which word signals contrast?",
+              "options": [
+                "Most",
+                "Because",
+                "Whereas"
+              ],
+              "correct_index": 2,
+              "prompt": "Compare two options using whereas. Identify the criterion that matters most and make a recommendation.",
+              "masri_hint": "قارن باستخدام whereas وقول إيه المهم وأنهي اختيار ترشّحه."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "name": "Travel & City Life",
+      "masri_name": "السفر والحياة في المدينة",
+      "level": "A1–A2",
+      "color": "peach",
+      "icon": "◇",
+      "summary": "Find your way, book a room, and handle changes on the move.",
+      "masri_summary": "اسأل عن الطريق، احجز أوضة، واتعامل مع تغييرات السفر.",
+      "units": [
+        {
+          "name": "Getting around",
+          "masri_name": "المواصلات والاتجاهات",
+          "lessons": [
+            {
+              "id": "directions",
+              "title": "Ask for directions",
+              "masri_title": "اسأل عن الطريق",
+              "skill": "Role-play",
+              "pal_id": "sunny",
+              "world_id": "travel",
+              "unit_name": "Getting around",
+              "cefr_level": "A1–A2",
+              "model": "Excuse me, how do I get to the museum? It’s across from the library.",
+              "question": "Where is the museum?",
+              "options": [
+                "Opposite the library",
+                "Inside the library",
+                "Behind the station"
+              ],
+              "correct_index": 0,
+              "prompt": "Ask how to reach a place, then repeat the directions back.",
+              "masri_hint": "اسأل عن الطريق لمكان وكرّر الاتجاهات عشان تتأكد."
+            },
+            {
+              "id": "train",
+              "title": "Understand a platform change",
+              "masri_title": "افهم تغيير الرصيف",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "travel",
+              "unit_name": "Getting around",
+              "cefr_level": "A1–A2",
+              "model": "The train to Alexandria will now leave from platform four, ten minutes late.",
+              "question": "Which platform should you go to?",
+              "options": [
+                "Two",
+                "Four",
+                "Ten"
+              ],
+              "correct_index": 1,
+              "prompt": "Text a friend with the new platform and the delay.",
+              "masri_hint": "ابعت رسالة لصاحبك برقم الرصيف الجديد والتأخير."
+            }
+          ]
+        },
+        {
+          "name": "Hotels and bookings",
+          "masri_name": "الفنادق والحجز",
+          "lessons": [
+            {
+              "id": "booking",
+              "title": "Check in at a hotel",
+              "masri_title": "اعمل تسجيل دخول في الفندق",
+              "skill": "Role-play",
+              "pal_id": "teddy",
+              "world_id": "travel",
+              "unit_name": "Hotels and bookings",
+              "cefr_level": "A1–A2",
+              "model": "Good evening. I have a reservation under Nour Hassan. Could I check in now?",
+              "question": "What does “under Nour Hassan” tell the clerk?",
+              "options": [
+                "The room type",
+                "The arrival time",
+                "The name on the booking"
+              ],
+              "correct_index": 2,
+              "prompt": "Check in and ask what time breakfast starts.",
+              "masri_hint": "قول إن عندك حجز واسأل الفطار بيبدأ إمتى."
+            },
+            {
+              "id": "room",
+              "title": "Describe a room problem",
+              "masri_title": "اشرح مشكلة في الأوضة",
+              "skill": "Speaking",
+              "pal_id": "sprout",
+              "world_id": "travel",
+              "unit_name": "Hotels and bookings",
+              "cefr_level": "A1–A2",
+              "model": "The air conditioner isn’t working. Would it be possible to move to another room?",
+              "question": "Which phrase asks politely for a solution?",
+              "options": [
+                "Would it be possible to…?",
+                "The air conditioner",
+                "Another room"
+              ],
+              "correct_index": 0,
+              "prompt": "Describe a problem and ask for one practical solution.",
+              "masri_hint": "اشرح المشكلة واطلب حل ينفع يتنفّذ."
+            }
+          ]
+        },
+        {
+          "name": "Travel checkpoint",
+          "masri_name": "تحدّي السفر",
+          "lessons": [
+            {
+              "id": "lost",
+              "title": "Report a missing item",
+              "masri_title": "بلّغ عن حاجة ضاعت",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "travel",
+              "unit_name": "Travel checkpoint",
+              "cefr_level": "A1–A2",
+              "model": "I left a small blue bag on the bus. It has a white tag and was under seat 12.",
+              "question": "Which detail identifies where the bag was?",
+              "options": [
+                "Small",
+                "Under seat 12",
+                "White tag"
+              ],
+              "correct_index": 1,
+              "prompt": "Write a lost-and-found message that gives the item, appearance, and last known location.",
+              "masri_hint": "اكتب رسالة فيها الحاجة اللي ضاعت وشكلها وآخر مكان شوفتها فيه."
+            },
+            {
+              "id": "change",
+              "title": "Make a backup travel plan",
+              "masri_title": "جهّز خطة بديلة للسفر",
+              "skill": "Speaking",
+              "pal_id": "finn",
+              "world_id": "travel",
+              "unit_name": "Travel checkpoint",
+              "cefr_level": "A1–A2",
+              "model": "If the bus doesn’t arrive by six, we’ll take the metro instead.",
+              "question": "What is the backup plan?",
+              "options": [
+                "Wait until seven",
+                "Walk home",
+                "Take the metro"
+              ],
+              "correct_index": 2,
+              "prompt": "Give a travel companion an if–then plan for a delay.",
+              "masri_hint": "قول لصاحبك هتعملوا إيه لو المواصلات اتأخّرت."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "name": "Social English",
+      "masri_name": "الإنجليزي مع الصحاب",
+      "level": "A2–B1",
+      "color": "mint",
+      "icon": "✿",
+      "summary": "Make plans, share stories, and keep friendships going in English.",
+      "masri_summary": "رتّب خروجة، احكي حكاية، وخليك على تواصل بالإنجليزي.",
+      "units": [
+        {
+          "name": "Invitations and plans",
+          "masri_name": "العزومات والخطط",
+          "lessons": [
+            {
+              "id": "invite",
+              "title": "Invite someone out",
+              "masri_title": "اعزم حد على خروجة",
+              "skill": "Speaking",
+              "pal_id": "teddy",
+              "world_id": "social",
+              "unit_name": "Invitations and plans",
+              "cefr_level": "A2–B1",
+              "model": "Would you like to grab coffee on Saturday? We could meet around three.",
+              "question": "Which phrase makes an invitation?",
+              "options": [
+                "Around three",
+                "Would you like to…?",
+                "We could meet"
+              ],
+              "correct_index": 1,
+              "prompt": "Invite a friend somewhere and suggest a time.",
+              "masri_hint": "اعزم صاحبك على مكان واقترح معاد."
+            },
+            {
+              "id": "reschedule",
+              "title": "Suggest another time",
+              "masri_title": "اقترح وقت تاني",
+              "skill": "Role-play",
+              "pal_id": "sunny",
+              "world_id": "social",
+              "unit_name": "Invitations and plans",
+              "cefr_level": "A2–B1",
+              "model": "I’d love to, but I’m tied up on Saturday. How about Sunday instead?",
+              "question": "What does “tied up” mean here?",
+              "options": [
+                "Lost",
+                "Free",
+                "Busy"
+              ],
+              "correct_index": 2,
+              "prompt": "Decline a time warmly and suggest a specific alternative.",
+              "masri_hint": "اعتذر بذوق عن المعاد واقترح معاد محدد تاني."
+            }
+          ]
+        },
+        {
+          "name": "Stories and reactions",
+          "masri_name": "الحكايات وردود الفعل",
+          "lessons": [
+            {
+              "id": "surprise",
+              "title": "React to someone’s news",
+              "masri_title": "ردّ على خبر",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "social",
+              "unit_name": "Stories and reactions",
+              "cefr_level": "A2–B1",
+              "model": "I thought my interview went badly, but they offered me the job this morning!",
+              "question": "How did the story end?",
+              "options": [
+                "They offered the speaker a job.",
+                "They cancelled the interview.",
+                "The speaker turned down the job."
+              ],
+              "correct_index": 0,
+              "prompt": "Respond to the news, then ask a natural follow-up question.",
+              "masri_hint": "ردّ على الخبر واسأل سؤال طبيعي يكمّل الكلام."
+            },
+            {
+              "id": "telling",
+              "title": "Use past continuous",
+              "masri_title": "استخدم الماضي المستمر",
+              "skill": "Grammar",
+              "pal_id": "pip",
+              "world_id": "social",
+              "unit_name": "Stories and reactions",
+              "cefr_level": "A2–B1",
+              "model": "I was walking home when it started raining.",
+              "question": "Which action was already in progress?",
+              "options": [
+                "It started raining.",
+                "I was walking home.",
+                "Both started together."
+              ],
+              "correct_index": 1,
+              "prompt": "Tell a short story using “I was … when …”.",
+              "masri_hint": "احكي موقف قصير باستخدام “I was … when …”."
+            }
+          ]
+        },
+        {
+          "name": "Social checkpoint",
+          "masri_name": "تحدّي المحادثة",
+          "lessons": [
+            {
+              "id": "apology",
+              "title": "Write an apology message",
+              "masri_title": "اكتب رسالة اعتذار",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "social",
+              "unit_name": "Social checkpoint",
+              "cefr_level": "A2–B1",
+              "model": "Sorry I missed your call. I was on the metro. Can I call you back after dinner?",
+              "question": "Which sentence offers the next step?",
+              "options": [
+                "I was on the metro.",
+                "Sorry I missed your call.",
+                "Can I call you back after dinner?"
+              ],
+              "correct_index": 2,
+              "prompt": "Apologize for a missed plan, explain briefly, and offer a next step.",
+              "masri_hint": "اعتذر عن حاجة فوّتها واشرح باختصار واقترح خطوة بعدها."
+            },
+            {
+              "id": "catchup",
+              "title": "Catch up with a friend",
+              "masri_title": "اتطمن على صاحبك",
+              "skill": "Role-play",
+              "pal_id": "teddy",
+              "world_id": "social",
+              "unit_name": "Social checkpoint",
+              "cefr_level": "A2–B1",
+              "model": "I haven’t seen you in ages. What have you been up to lately?",
+              "question": "What is the speaker asking about?",
+              "options": [
+                "Recent activities",
+                "Tomorrow’s weather",
+                "A location"
+              ],
+              "correct_index": 0,
+              "prompt": "Answer with a recent update and ask how your friend has been.",
+              "masri_hint": "قول إيه الجديد عندك واسأل صاحبك أخباره."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study & Ideas",
+      "masri_name": "الدراسة والأفكار",
+      "level": "B1–B2",
+      "color": "violet",
+      "icon": "✧",
+      "summary": "Follow a discussion, explain a source, and defend an idea.",
+      "masri_summary": "تابع النقاش، اشرح المصدر، ودافع عن فكرتك.",
+      "units": [
+        {
+          "name": "Study conversations",
+          "masri_name": "محادثات الدراسة",
+          "lessons": [
+            {
+              "id": "office",
+              "title": "Ask for clarification",
+              "masri_title": "اطلب توضيح",
+              "skill": "Role-play",
+              "pal_id": "sprout",
+              "world_id": "study",
+              "unit_name": "Study conversations",
+              "cefr_level": "B1–B2",
+              "model": "When you say “compare the sources,” do you mean their conclusions or their methods?",
+              "question": "What does the question clarify?",
+              "options": [
+                "The grade",
+                "The deadline",
+                "Which part of the sources to compare"
+              ],
+              "correct_index": 2,
+              "prompt": "Ask an instructor to clarify an ambiguous assignment instruction.",
+              "masri_hint": "اسأل المدرّس عن جزء مش واضح في المطلوب."
+            },
+            {
+              "id": "notes",
+              "title": "Catch the main point",
+              "masri_title": "التقط الفكرة الأساسية",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "study",
+              "unit_name": "Study conversations",
+              "cefr_level": "B1–B2",
+              "model": "Keep the graphs for the appendix. For the main presentation, focus on what changed and why.",
+              "question": "What belongs in the main presentation?",
+              "options": [
+                "What changed and why",
+                "Every graph",
+                "Only the appendix"
+              ],
+              "correct_index": 0,
+              "prompt": "Summarize the instruction for a teammate in one sentence.",
+              "masri_hint": "لخّص التعليمات لزميلك في جملة."
+            }
+          ]
+        },
+        {
+          "name": "Reading and argument",
+          "masri_name": "القراية والحُجّة",
+          "lessons": [
+            {
+              "id": "claim",
+              "title": "Identify a qualified claim",
+              "masri_title": "حدّد حدود الادّعاء",
+              "skill": "Reading",
+              "pal_id": "finn",
+              "world_id": "study",
+              "unit_name": "Reading and argument",
+              "cefr_level": "B1–B2",
+              "model": "The extra practice may help new learners, although we have only tested it with one group.",
+              "question": "What limits the conclusion?",
+              "options": [
+                "There was no practice.",
+                "Only one group was tested.",
+                "Everyone improved."
+              ],
+              "correct_index": 1,
+              "prompt": "Write a cautious interpretation of a small survey result.",
+              "masri_hint": "اكتب استنتاج بحذر عن نتيجة استبيان صغير."
+            },
+            {
+              "id": "paraphrase",
+              "title": "Paraphrase a source",
+              "masri_title": "عبّر عن كلام المصدر بطريقتك",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "study",
+              "unit_name": "Reading and argument",
+              "cefr_level": "B1–B2",
+              "model": "The survey suggests that students prefer flexible deadlines when they have group assignments.",
+              "question": "Which restatement preserves “suggests”?",
+              "options": [
+                "The survey proves flexible deadlines always work.",
+                "Students dislike group work.",
+                "The results point to a preference for flexibility in group tasks."
+              ],
+              "correct_index": 2,
+              "prompt": "Restate the survey finding in your own words without making it more certain.",
+              "masri_hint": "قول نتيجة الاستبيان بطريقتك من غير ما تزود درجة التأكيد."
+            }
+          ]
+        },
+        {
+          "name": "Discussion checkpoint",
+          "masri_name": "تحدّي النقاش",
+          "lessons": [
+            {
+              "id": "counter",
+              "title": "Acknowledge a counterpoint",
+              "masri_title": "اعترف بوجهة نظر تانية",
+              "skill": "Speaking",
+              "pal_id": "finn",
+              "world_id": "study",
+              "unit_name": "Discussion checkpoint",
+              "cefr_level": "B1–B2",
+              "model": "I see why exams are useful, but projects can show how students apply what they’ve learned.",
+              "question": "Which part acknowledges the other view?",
+              "options": [
+                "I see why exams are useful",
+                "Projects can show",
+                "What they’ve learned"
+              ],
+              "correct_index": 0,
+              "prompt": "Acknowledge a peer’s view before giving a different recommendation and a reason.",
+              "masri_hint": "بيّن إنك فاهم رأي زميلك وقدّم رأي مختلف مع سبب."
+            },
+            {
+              "id": "summarize",
+              "title": "Give a one-minute summary",
+              "masri_title": "لخّص في دقيقة",
+              "skill": "Speaking",
+              "pal_id": "milo",
+              "world_id": "study",
+              "unit_name": "Discussion checkpoint",
+              "cefr_level": "B1–B2",
+              "model": "The main takeaway is that flexible deadlines helped some teams. We still need more evidence.",
+              "question": "What signals that the speaker is summarizing?",
+              "options": [
+                "More evidence",
+                "The main takeaway is",
+                "Some teams"
+              ],
+              "correct_index": 1,
+              "prompt": "Summarize a discussion in three sentences and end with an open question.",
+              "masri_hint": "لخّص النقاش في تلات جمل واختم بسؤال مفتوح."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "independent",
+      "name": "Independent English",
+      "masri_name": "إنجليزي لمواقف أصعب",
+      "level": "B2+",
+      "color": "peach",
+      "icon": "✷",
+      "summary": "Adjust your tone, handle questions, and put your skills together.",
+      "masri_summary": "غيّر أسلوبك حسب الموقف، رد على الأسئلة، واجمع مهاراتك.",
+      "units": [
+        {
+          "name": "Tone and nuance",
+          "masri_name": "النبرة والمعنى",
+          "lessons": [
+            {
+              "id": "hedge",
+              "title": "Make a claim less absolute",
+              "masri_title": "خفّف درجة التأكيد",
+              "skill": "Grammar",
+              "pal_id": "pip",
+              "world_id": "independent",
+              "unit_name": "Tone and nuance",
+              "cefr_level": "B2+",
+              "model": "This approach could help if we can get feedback early enough.",
+              "question": "Which word makes the claim less definite?",
+              "options": [
+                "Enough",
+                "Early",
+                "Could"
+              ],
+              "correct_index": 2,
+              "prompt": "Rewrite “This solution will work” as a cautious recommendation with one condition.",
+              "masri_hint": "خلّي الجملة اقتراح بحذر وضيف شرط."
+            },
+            {
+              "id": "register",
+              "title": "Adapt a request to the audience",
+              "masri_title": "غيّر أسلوب الطلب حسب اللي بتكلمه",
+              "skill": "Vocabulary",
+              "pal_id": "cleo",
+              "world_id": "independent",
+              "unit_name": "Tone and nuance",
+              "cefr_level": "B2+",
+              "model": "Hey, can you send it over? Could you share the report when you have a moment?",
+              "question": "Which request has the more formal tone?",
+              "options": [
+                "Could you share the report when you have a moment?",
+                "Hey, can you send it over?",
+                "Both use exactly the same tone."
+              ],
+              "correct_index": 0,
+              "prompt": "Write the same request first to a close friend and then to a new colleague.",
+              "masri_hint": "اكتب نفس الطلب مرة لصاحبك ومرة لزميل جديد."
+            }
+          ]
+        },
+        {
+          "name": "Live questions",
+          "masri_name": "أسئلة على الهوا",
+          "lessons": [
+            {
+              "id": "clarify",
+              "title": "Check the intent of a question",
+              "masri_title": "اتأكد من قصد السؤال",
+              "skill": "Listening",
+              "pal_id": "echo",
+              "world_id": "independent",
+              "unit_name": "Live questions",
+              "cefr_level": "B2+",
+              "model": "Just to check, are you asking how we measured success or why we chose that metric?",
+              "question": "What two things is the speaker distinguishing?",
+              "options": [
+                "Two deadlines",
+                "How they measured success and why they chose the metric",
+                "Two prices"
+              ],
+              "correct_index": 1,
+              "prompt": "Paraphrase a challenging question and ask the speaker if you understood it.",
+              "masri_hint": "قول السؤال الصعب بطريقتك واتأكد إنك فهمته صح."
+            },
+            {
+              "id": "reframe",
+              "title": "Handle a difficult question",
+              "masri_title": "ردّ على سؤال صعب",
+              "skill": "Role-play",
+              "pal_id": "sunny",
+              "world_id": "independent",
+              "unit_name": "Live questions",
+              "cefr_level": "B2+",
+              "model": "That’s a fair question. We haven’t tested that case yet, but here’s what we know so far.",
+              "question": "Which phrase sets a limit on the available evidence?",
+              "options": [
+                "That’s a fair question.",
+                "Here’s what we know.",
+                "We haven’t tested that case yet."
+              ],
+              "correct_index": 2,
+              "prompt": "Answer a question you can only partly address. State what you know and suggest how to verify the rest.",
+              "masri_hint": "قول اللي تعرفه واقترح طريقة تتأكد بيها من الباقي."
+            }
+          ]
+        },
+        {
+          "name": "Capstone checkpoint",
+          "masri_name": "التحدّي النهائي",
+          "lessons": [
+            {
+              "id": "pitch",
+              "title": "Present a proposal",
+              "masri_title": "اعرض اقتراح",
+              "skill": "Speaking",
+              "pal_id": "milo",
+              "world_id": "independent",
+              "unit_name": "Capstone checkpoint",
+              "cefr_level": "B2+",
+              "model": "I propose a pilot with one team. It would let us test the process before expanding it.",
+              "question": "Why start with one team?",
+              "options": [
+                "To test before expanding",
+                "To cancel feedback",
+                "To expand immediately"
+              ],
+              "correct_index": 0,
+              "prompt": "Record a 60-second proposal with a problem, one recommendation, and a clear next step.",
+              "masri_hint": "سجّل اقتراح في دقيقة فيه المشكلة والتوصية والخطوة الجاية."
+            },
+            {
+              "id": "recap",
+              "title": "Write a follow-up after feedback",
+              "masri_title": "ابعث متابعة بعد الملاحظات",
+              "skill": "Writing",
+              "pal_id": "lulu",
+              "world_id": "independent",
+              "unit_name": "Capstone checkpoint",
+              "cefr_level": "B2+",
+              "model": "Thanks for the feedback. We agreed to test the new flow on Friday. I’ll send a summary of the results on Monday.",
+              "question": "What commitment does the speaker make?",
+              "options": [
+                "To test on Monday",
+                "To send the results on Monday",
+                "To stop the trial"
+              ],
+              "correct_index": 1,
+              "prompt": "Summarize a decision, who owns the next action, and when you’ll follow up.",
+              "masri_hint": "لخّص القرار ومين هيعمل الخطوة الجاية وإمتى هتتابع."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "opinion",
+      "title": "Say what you think",
+      "topic": "University life",
+      "time_minutes": 5,
+      "prompt": "Your student club has enough time for one activity next month: a guest talk or a hands-on workshop. What would you choose, and why?",
+      "example": "I’d choose the workshop because students can practice what they learn. For example, we could ask them to finish a small task in pairs.",
+      "follow_up": "Some members are worried your choice will exclude beginners. How would you make it work for them?",
+      "pal_id": "finn",
+      "cefr_level": "A2-B1",
+      "goals": [
+        "State a clear choice between the guest talk and the workshop",
+        "Give at least one explicit reason supporting the choice",
+        "Provide a concrete example of how it would work",
+        "Address the concern about including beginners"
+      ],
+      "hidden_constraint": "Some members are worried your choice will exclude beginners. How would you make it work for them?",
+      "rubric_criteria": [
+        "Clear recommendation",
+        "Explicit reasoning (because / since / so that)",
+        "Concrete example",
+        "Inclusive adaptation for beginners"
+      ]
+    },
+    {
+      "id": "interview",
+      "title": "Own your part of the project",
+      "topic": "Interview practice",
+      "time_minutes": 6,
+      "prompt": "Tell me about a university project. What did you personally contribute, and why did you choose that approach?",
+      "example": "I built the registration form because the team needed a way to capture attendance. I tested it with three classmates before we shared it.",
+      "follow_up": "Imagine you’re explaining that contribution to someone outside your field. What impact would you highlight?",
+      "pal_id": "teddy",
+      "cefr_level": "B1-B2",
+      "goals": [
+        "Own your personal contribution using 'I' or 'my'",
+        "Explain the reasoning behind your approach",
+        "Describe a concrete action or testing detail",
+        "Translate the impact for a nontechnical listener"
+      ],
+      "hidden_constraint": "Imagine you're explaining that contribution to someone outside your field. What impact would you highlight?",
+      "rubric_criteria": [
+        "Individual ownership (STAR action)",
+        "Technical or decision rationale",
+        "Measurable or concrete example",
+        "Audience-adapted impact summary"
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Speak up about a deadline",
+      "topic": "Team communication",
+      "time_minutes": 6,
+      "prompt": "Your team has promised a full demo by Friday, but one feature is still unreliable. What would you recommend to your manager, and why?",
+      "example": "I recommend we show the features we’ve tested because the client needs a reliable demo. I can send a new date for the missing feature after checking with the team.",
+      "follow_up": "The manager says the client specifically asked to see the unreliable feature. What would you clarify or propose?",
+      "pal_id": "sunny",
+      "cefr_level": "B1-B2",
+      "goals": [
+        "Flag the reliability risk clearly without hiding the problem",
+        "Recommend a realistic demo plan with reasoning",
+        "Give a concrete detail or next step for the missing feature",
+        "Respond calmly when the manager pushes back for the client"
+      ],
+      "hidden_constraint": "The manager says the client specifically asked to see the unreliable feature. What would you clarify or propose?",
+      "rubric_criteria": [
+        "Transparent risk communication",
+        "Solution-oriented recommendation with reason",
+        "Concrete delivery proposal",
+        "Professional pushback handling"
+      ]
+    }
+  ]
+}

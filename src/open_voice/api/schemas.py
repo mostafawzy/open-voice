@@ -1,0 +1,76 @@
+"""Pydantic v2 request and response schemas for the FastAPI endpoints."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class StartSessionRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    mode: Literal["conversation", "lesson"] = "conversation"
+    item_id: str = Field(min_length=1, max_length=80)
+    locale: Literal["en", "ar-EG"] = "en"
+
+
+class StartSessionResponse(BaseModel):
+    session_id: str
+    learner_id: str
+    mode: Literal["conversation", "lesson"]
+    item_id: str
+    title: str
+    cefr_level: str
+    pal_id: str
+    pal_name: str
+    opening_prompt: str
+    masri_hint: str = ""
+    goals: list[str] = Field(default_factory=list)
+    top_error_categories: list[str] = Field(default_factory=list)
+
+
+class TurnRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    mode: Literal["conversation", "lesson"] = "conversation"
+    item_id: str = Field(min_length=1, max_length=80)
+    user_input: str = Field(min_length=1, max_length=2400)
+    locale: Literal["en", "ar-EG"] = "en"
+
+
+class DiagnosticsBundle(BaseModel):
+    grammar: dict[str, Any] = Field(default_factory=dict)
+    argument: dict[str, Any] = Field(default_factory=dict)
+    fluency: dict[str, Any] = Field(default_factory=dict)
+
+
+class TurnResponse(BaseModel):
+    trace_id: str
+    session_id: str
+    turn_number: int
+    pal_id: str
+    pal_expression: str
+    reply: str
+    goals_achieved: list[str] = Field(default_factory=list)
+    hidden_constraint_triggered: bool = False
+    follow_up_focus: str = ""
+    session_complete: bool = False
+    overall_score: float = 0.0
+    memory_updated: bool = False
+    guardrail: dict[str, Any] = Field(default_factory=dict)
+    diagnostics: DiagnosticsBundle
+    bilingual_scaffold: dict[str, Any] = Field(default_factory=dict)
+    telemetry_nodes: list[dict[str, Any]] = Field(default_factory=list)
+    total_latency_ms: float = 0.0
+    total_cost_usd: float = 0.0
+
+
+class LessonEvaluateRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    user_input: str = Field(min_length=1, max_length=2400)
+    locale: Literal["en", "ar-EG"] = "en"
+    session_id: str | None = None
+
+
+class ReviewSynthesizeRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    locale: Literal["en", "ar-EG"] = "en"
