@@ -33,4 +33,11 @@ dialog{color:var(--ink);border:1px solid var(--line);border-radius:1.5rem;width:
 .ai-mastery{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700}
 .ai-mastery progress{width:90px;height:.55rem;accent-color:var(--purple)}
 .ai-telemetry-line{margin:.65rem 0 0;color:#574870}
+.ai-pron-box{margin-top:.6rem}
+.ai-word-strip{display:flex;flex-wrap:wrap;gap:.32rem;margin:.35rem 0}
+.ai-word-chip{display:inline-block;padding:.12rem .48rem;border-radius:.45rem;font-size:.8rem;border:1px solid var(--line);background:#f8f6fb}
+.ai-word-hit{background:#dff4e7;border-color:#6aa884;color:#174c2f;font-weight:750}
+.ai-word-miss{background:#fff1d6;border-color:#e0b25b;color:#6e4707;font-weight:700}
+.ai-word-stressed{background:#ede4ff;border-color:#b89ee8;font-weight:700}
+
 

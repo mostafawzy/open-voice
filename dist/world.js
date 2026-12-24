@@ -44,6 +44,7 @@ function reviewRoom() {
 }
 let recorder;
 let recordingUrl;
+let recordingBlob;
 const old = () => read('open-voice-journey-v2', []);
 const count = items => items.filter(([id]) => progress[id]).length;
 const route = () => location.hash.slice(1).split('/');
@@ -213,7 +214,8 @@ function openLesson(id, isReview = false) {
         stream.getTracks().forEach(track=>track.stop());
         if (active !== lesson || !dialog.open || !recordButton.isConnected) return;
         if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-        recordingUrl = chunks.length ? URL.createObjectURL(new Blob(chunks,{type:capture.mimeType})) : undefined;
+        recordingBlob = chunks.length ? new Blob(chunks,{type:capture.mimeType}) : undefined;
+        recordingUrl = recordingBlob ? URL.createObjectURL(recordingBlob) : undefined;
         const player = query('#playback');
         if (recordingUrl) player.src = recordingUrl;
         player.hidden = !recordingUrl;
@@ -249,16 +251,34 @@ function openLesson(id, isReview = false) {
   };
   const askAi = query('#ask-ai');
   if (askAi) askAi.onclick = async () => {
-    const note = query('#response').value.trim();
+    let note = query('#response').value.trim();
     const box = query('#ai-feedback');
-    if (!note) { query('#save-status').textContent = tr('Add a response before finishing.'); query('#response').focus(); return; }
+    if (!note && !recordingBlob) { query('#save-status').textContent = tr('Add a response before finishing.'); query('#response').focus(); return; }
     askAi.disabled = true;
     pose('thinking');
-    box.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">Pip, Finn, and Milo are reviewing your answer…</p>`;
+    box.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">${recordingBlob ? 'Milo is analyzing your voice recording while Pip &amp; Finn review your English…' : 'Pip, Finn, and Milo are reviewing your answer…'}</p>`;
     try {
-      const res = await window.OpenVoiceAI.evaluateLesson(id, note, masri ? 'ar-EG' : 'en');
+      const loc = masri ? 'ar-EG' : 'en';
+      let pronReport = null;
+      if (recordingBlob && window.OpenVoiceAI.blobToWavBase64) {
+        try {
+          const audioB64 = await window.OpenVoiceAI.blobToWavBase64(recordingBlob);
+          const pronRes = await window.OpenVoiceAI.evaluatePronunciation({
+            audioB64,
+            transcript: note,
+            lessonId: id,
+            locale: loc,
+          });
+          pronReport = pronRes.report || null;
+          if (!note && pronRes.transcript) {
+            note = pronRes.transcript;
+            query('#response').value = note;
+          }
+        } catch {}
+      }
+      const res = await window.OpenVoiceAI.evaluateLesson(id, note || model, loc);
       pose(res.pal_expression || 'hint');
-      box.innerHTML = renderAIFeedbackCard(res);
+      box.innerHTML = renderAIFeedbackCard(res, pronReport);
     } catch {
       pose('recover');
       box.innerHTML = `<p class="ai-loading" data-english dir="ltr" lang="en">AI feedback is temporarily unavailable — you can still finish the lesson.</p>`;
@@ -275,6 +295,7 @@ dialog.addEventListener('close', () => {
   recorder = undefined;
   if (recordingUrl) URL.revokeObjectURL(recordingUrl);
   recordingUrl = undefined;
+  recordingBlob = undefined;
   render();
   (main.querySelector(`[${selector}="${finishedId}"]`) || main).focus({preventScroll:true});
 });
@@ -298,7 +319,7 @@ main.addEventListener('change', event => {
   render();
   document.querySelector('#daily-goal')?.focus();
 });
-function renderAIFeedbackCard(res) {
+function renderAIFeedbackCard(res, pronReport = null) {
   const g = res.diagnostics?.grammar || {};
   const a = res.diagnostics?.argument || {};
   const f = res.diagnostics?.fluency || {};
@@ -309,6 +330,27 @@ function renderAIFeedbackCard(res) {
     `<li><strong>${esc(err.span)}</strong> → <span class="ai-fix">${esc(err.correction)}</span>${err.is_l1_arabic_transfer ? ' <span class="ai-tag">L1→L2</span>' : ''}<br><small>${esc(err.explanation)}</small></li>`
   ).join('');
   const stressTags = (f.stress_focus_words || []).map(w => `<span class="ai-tag">${esc(w)}</span>`).join(' ');
+  let pronHtml = '';
+  if (pronReport) {
+    const wordChips = (pronReport.word_timings || []).map(wt => {
+      const cls = wt.is_target_focus ? (wt.is_stressed ? 'ai-word-hit' : 'ai-word-miss') : (wt.is_stressed ? 'ai-word-stressed' : 'ai-word-neutral');
+      return `<span class="ai-word-chip ${cls}" title="${wt.energy_db} dBFS">${esc(wt.word)}</span>`;
+    }).join(' ');
+    const drillHtml = (pronReport.phoneme_drills || []).map(d =>
+      `<li><strong>${esc(d.word)}</strong> (${esc(d.target_sound)}) <span class="ai-tag">L1→L2</span> — ${esc(d.tip_en)}</li>`
+    ).join('');
+    pronHtml = `<div class="ai-box ai-pron-box">
+      <div class="ai-score-row">
+        <strong>Milo · Acoustic Voice (${Math.round((pronReport.overall_score || 0) * 100)}%)</strong>
+        <span class="ai-cefr-badge">${Math.round(pronReport.words_per_minute || 0)} WPM · ${esc(pronReport.pacing_verdict)}</span>
+        <span class="ai-tag">SNR ${pronReport.snr_db} dB</span>
+      </div>
+      ${wordChips ? `<div class="ai-word-strip">${wordChips}</div>` : ''}
+      <p>${esc(pronReport.milo_coaching_en || '')}</p>
+      ${drillHtml ? `<ul>${drillHtml}</ul>` : ''}
+      ${masri && pronReport.milo_coaching_masri ? `<p class="lesson-help ai-masri" dir="rtl" lang="ar-EG">${esc(pronReport.milo_coaching_masri)}</p>` : ''}
+    </div>`;
+  }
   return `<div class="ai-feedback-card" data-english dir="ltr" lang="en">
     <div class="ai-score-row">
       <span class="ai-score-badge">Score: ${Math.round((res.overall_score || 0) * 100)}%</span>
@@ -320,6 +362,7 @@ function renderAIFeedbackCard(res) {
       <div class="ai-box"><strong>Finn · Structure (${Math.round((a.score || 0) * 100)}%)</strong><p>${esc(a.strength || '')}</p><p><small>Next: ${esc(a.next_improvement || '')}</small></p></div>
       <div class="ai-box"><strong>Milo · Fluency (${Math.round((f.score || 0) * 100)}%)</strong><p>${esc(f.clarity_feedback || '')}</p>${stressTags ? `<p>Stress: ${stressTags}</p>` : ''}${f.natural_upgrade ? `<p class="ai-model-line"><em>Upgrade:</em> ${esc(f.natural_upgrade)}</p>` : ''}</div>
     </div>
+    ${pronHtml}
     ${sc.needed && sc.masri_hint ? `<div class="lesson-help ai-masri" dir="rtl" lang="ar-EG"><strong>تلميح بالمصري:</strong> ${esc(sc.masri_hint)}${sc.english_starter ? `<div dir="ltr" lang="en"><small>Starter: <em>${esc(sc.english_starter)}</em></small></div>` : ''}</div>` : ''}
   </div>`;
 }

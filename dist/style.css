@@ -24,4 +24,10 @@ dialog{width:min(650px,calc(100% - 24px));padding:22px 26px 26px;border:1px soli
 .ai-rubric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
 .ai-rubric-grid div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .ai-masri{margin:8px 0 0;padding:6px 9px;border-right:3px solid #7d5cdb;background:#f2ecff;border-radius:6px}
+.ai-voice-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:11px;background:#eef9f2;border:1px solid #9bd1b0;font-size:13px;margin-bottom:8px}
+.ai-voice-dot{width:10px;height:10px;border-radius:50%;background:#1e8c4c;box-shadow:0 0 0 4px #1e8c4c26;flex:none}
+.ai-mini-btn{padding:4px 10px;font-size:12px;border-radius:8px;margin-left:auto}
+.ai-mini-btn+.ai-mini-btn{margin-left:0}
+.ai-pron-line{margin-top:8px;padding:6px 9px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+
 

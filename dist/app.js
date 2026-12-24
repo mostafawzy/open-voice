@@ -48,16 +48,26 @@ let aiSessionId = null;
 let aiHistory = [];
 let aiGoals = [];
 let aiAchieved = [];
+let liveVoiceHandle = null;
+let lastPronunciation = null;
 const activeLocale = () => { try { return localStorage.getItem('open-voice-language') === 'ar-EG' ? 'ar-EG' : 'en'; } catch { return 'en'; } };
+function stopLiveVoice() {
+  if (liveVoiceHandle) {
+    try { liveVoiceHandle.close(); } catch {}
+    liveVoiceHandle = null;
+  }
+}
 async function start(id) {
   scenario = scenarios.find(item => item.id === id);
   if (!scenario) return;
+  stopLiveVoice();
   initial = followup = note = '';
   scenarioReply = '';
   aiSessionId = null;
   aiHistory = [];
   aiGoals = [];
   aiAchieved = [];
+  lastPronunciation = null;
   dialog.showModal();
   if (window.OpenVoiceAI) {
     const ok = await window.OpenVoiceAI.checkHealth();
@@ -95,6 +105,9 @@ function renderAISession(session, lastTurn = null) {
     const a = lastTurn.diagnostics?.argument || {};
     const f = lastTurn.diagnostics?.fluency || {};
     const sc = lastTurn.bilingual_scaffold || {};
+    const pronHtml = lastPronunciation
+      ? `<div class="ai-pron-line"><strong>Milo Acoustic (${Math.round((lastPronunciation.overall_score || 0) * 100)}%)</strong> · ${Math.round(lastPronunciation.words_per_minute || 0)} WPM (${escapeText(lastPronunciation.pacing_verdict)}) · SNR ${lastPronunciation.snr_db} dB — ${escapeText(lastPronunciation.milo_coaching_en || '')}</div>`
+      : '';
     diagHtml = `<div class="ai-rubric">
       <div class="ai-rubric-head"><strong>Score ${Math.round((lastTurn.overall_score || 0) * 100)}%</strong><span>CEFR ${escapeText(a.estimated_cefr || 'A2')}</span><span class="ai-lat">${Math.round(lastTurn.total_latency_ms || 0)} ms</span></div>
       <div class="ai-rubric-grid">
@@ -102,24 +115,34 @@ function renderAISession(session, lastTurn = null) {
         <div><strong>Finn (Structure ${Math.round((a.score || 0) * 100)}%)</strong><br>${escapeText(a.next_improvement || a.strength || '')}</div>
         <div><strong>Milo (Fluency ${Math.round((f.score || 0) * 100)}%)</strong><br>${escapeText(f.clarity_feedback || '')}</div>
       </div>
+      ${pronHtml}
       ${sc.needed && sc.masri_hint ? `<p class="ai-masri" dir="rtl" lang="ar-EG"><strong>تلميح بالمصري:</strong> ${escapeText(sc.masri_hint)}</p>` : ''}
     </div>`;
   }
+  const voiceActive = Boolean(liveVoiceHandle);
+  const voiceBarHtml = `<div class="ai-voice-bar ${voiceActive ? 'on' : ''}" id="liveVoiceBar" ${voiceActive ? '' : 'hidden'}>
+    <span class="ai-voice-dot"></span>
+    <span id="liveVoiceStatus">Duplex voice connected — speak naturally or talk over the AI to barge in.</span>
+    <button type="button" class="btn secondary ai-mini-btn" id="bargeInBtn">Barge-in</button>
+    <button type="button" class="btn secondary ai-mini-btn" id="commitVoiceBtn">End turn</button>
+  </div>`;
   const doneBtn = `<button type="button" class="btn secondary" id="aiFinish">Finish &amp; save</button>`;
   body.innerHTML = `<h2 id="lessonTitle">${escapeText(scenario.title)}</h2>
     ${goalsHtml}
     <div class="ai-chat" id="aiChat">${chatHtml}</div>
+    ${voiceBarHtml}
     <div class="ai-pipeline" id="aiPipeline" aria-live="polite"></div>
     ${diagHtml}
     <form id="aiForm">
       <div class="actions">
+        <button type="button" class="btn secondary" id="toggleLiveVoice">${voiceActive ? 'Stop Duplex Voice' : 'Live Duplex Voice (Barge-in)'}</button>
         <button type="button" class="btn secondary" id="listenLast">Play last reply</button>
-        <button type="button" class="btn secondary" id="record">Record my voice</button>
+        <button type="button" class="btn secondary" id="record">Record clip</button>
       </div>
       <audio class="record" controls hidden></audio>
       <p class="message" role="status"></p>
       <label for="answer">Your turn in English</label>
-      <textarea id="answer" required maxlength="1600" placeholder="Reply naturally — Pip, Finn, and Milo analyze your answer in parallel."></textarea>
+      <textarea id="answer" required maxlength="1600" placeholder="Type here or activate Live Duplex Voice above to stream 16kHz audio with VAD &amp; barge-in."></textarea>
       <div class="actions">
         <button class="btn" id="aiSend">${lastTurn?.session_complete ? 'Send another reply' : 'Send reply'}</button>
         ${doneBtn}
@@ -132,7 +155,85 @@ function renderAISession(session, lastTurn = null) {
   record.onclick = () => toggleRecording(record, status, body.querySelector('audio'));
   const chat = body.querySelector('#aiChat');
   chat.scrollTop = chat.scrollHeight;
+
+  const pipe = body.querySelector('#aiPipeline');
+  const badges = {};
+  const mark = (name, label) => {
+    if (!pipe.isConnected) return;
+    if (!badges[name]) {
+      const el = document.createElement('span');
+      el.className = 'ai-node-pill';
+      pipe.appendChild(el);
+      badges[name] = el;
+    }
+    badges[name].textContent = '✓ ' + label;
+  };
+  const nodeLabels = {
+    orchestrator: 'Orchestrator',
+    guardrails: 'Guardrails',
+    dispatch: 'Parallel fan-out',
+    roleplay_actor: session.pal_name || 'Actor',
+    pip_grammar: 'Pip',
+    finn_argument: 'Finn',
+    milo_fluency: 'Milo',
+    bilingual_scaffold: 'Masri Hint',
+    memory_consolidator: 'Memory',
+    safe_redirect: 'Safe Redirect',
+  };
+
+  const liveBtn = body.querySelector('#toggleLiveVoice');
+  const bargeBtn = body.querySelector('#bargeInBtn');
+  const commitBtn = body.querySelector('#commitVoiceBtn');
+  if (bargeBtn) bargeBtn.onclick = () => liveVoiceHandle?.bargeIn();
+  if (commitBtn) commitBtn.onclick = () => liveVoiceHandle?.commitTurn(body.querySelector('#answer')?.value.trim());
+
+  liveBtn.onclick = async () => {
+    if (liveVoiceHandle) {
+      stopLiveVoice();
+      renderAISession(session, lastTurn);
+      return;
+    }
+    liveBtn.disabled = true;
+    try {
+      let pendingTranscript = '';
+      liveVoiceHandle = await window.OpenVoiceAI.startLiveVoice({
+        sessionId: aiSessionId,
+        mode: 'conversation',
+        itemId: scenario.id,
+        locale: activeLocale(),
+        onEvent: msg => {
+          const vStat = body.querySelector('#liveVoiceStatus');
+          if (msg.type === 'vad.state' && msg.state === 'speech_start') {
+            if (vStat) vStat.textContent = `Listening (${Math.round(msg.rms_dbfs)} dBFS)…`;
+          } else if (msg.type === 'vad.level') {
+            if (vStat) vStat.textContent = `Speaking · ${Math.round(msg.rms_dbfs)} dBFS (${Math.round(msg.speech_duration_ms)} ms)`;
+          } else if (msg.type === 'barge_in_ack') {
+            if (vStat) vStat.textContent = 'Barge-in acknowledged — assistant muted, listening to you!';
+          } else if (msg.type === 'stt.transcript') {
+            pendingTranscript = msg.text || '';
+            if (vStat) vStat.textContent = `Transcribed (${Math.round(msg.latency_ms)} ms): “${pendingTranscript}”`;
+          } else if (msg.type === 'agent.event' && msg.event === 'node_update') {
+            mark(msg.data.node, nodeLabels[msg.data.node] || msg.data.node);
+          } else if (msg.type === 'pronunciation.score') {
+            lastPronunciation = msg.report;
+          } else if (msg.type === 'agent.complete' && msg.turn) {
+            if (pendingTranscript) aiHistory.push({role:'user', content: pendingTranscript});
+            aiHistory.push({role:'assistant', content: msg.turn.reply, pal: session.pal_name || 'Pal'});
+            aiAchieved = msg.turn.goals_achieved || aiAchieved;
+            renderAISession(session, msg.turn);
+          }
+        },
+      });
+      renderAISession(session, lastTurn);
+    } catch {
+      liveVoiceHandle = null;
+      status.textContent = 'Microphone unavailable for duplex streaming — type your response below.';
+      liveBtn.disabled = false;
+    }
+  };
+
   body.querySelector('#aiFinish').onclick = () => {
+    stopLiveVoice();
     const userMsgs = aiHistory.filter(m => m.role === 'user').map(m => m.content);
     if (userMsgs.length) {
       attempts = [
@@ -159,38 +260,15 @@ function renderAISession(session, lastTurn = null) {
     if (!initial) initial = answer;
     else if (!scenarioReply) scenarioReply = answer;
     const sendBtn = body.querySelector('#aiSend');
-    const pipe = body.querySelector('#aiPipeline');
     sendBtn.disabled = true;
     pipe.innerHTML = '';
-    const badges = {};
-    const mark = (name, label) => {
-      if (!badges[name]) {
-        const el = document.createElement('span');
-        el.className = 'ai-node-pill';
-        pipe.appendChild(el);
-        badges[name] = el;
-      }
-      badges[name].textContent = '✓ ' + label;
-    };
     try {
       const turn = await window.OpenVoiceAI.streamTurn(
         aiSessionId,
         { mode: 'conversation', itemId: scenario.id, userInput: answer, locale: activeLocale() },
         (evt, data) => {
           if (evt === 'node_update') {
-            const labels = {
-              orchestrator: 'Orchestrator',
-              guardrails: 'Guardrails',
-              dispatch: 'Parallel fan-out',
-              roleplay_actor: session.pal_name || 'Actor',
-              pip_grammar: 'Pip',
-              finn_argument: 'Finn',
-              milo_fluency: 'Milo',
-              bilingual_scaffold: 'Masri Hint',
-              memory_consolidator: 'Memory',
-              safe_redirect: 'Safe Redirect',
-            };
-            mark(data.node, labels[data.node] || data.node);
+            mark(data.node, nodeLabels[data.node] || data.node);
           }
         }
       );
@@ -309,6 +387,6 @@ screen.addEventListener('click',event => {
   if (button) start(button.dataset.start);
 });
 document.querySelector('#close').onclick = () => dialog.close();
-dialog.addEventListener('close',stopCapture);
+dialog.addEventListener('close', () => { stopLiveVoice(); stopCapture(); });
 window.addEventListener('hashchange',() => { render(); window.scrollTo(0,0); });
 render();
