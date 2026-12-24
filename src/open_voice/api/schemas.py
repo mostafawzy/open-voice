@@ -74,3 +74,14 @@ class LessonEvaluateRequest(BaseModel):
 class ReviewSynthesizeRequest(BaseModel):
     learner_id: str = Field(default="anon", min_length=1, max_length=120)
     locale: Literal["en", "ar-EG"] = "en"
+
+
+class PronunciationEvaluateRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    audio_b64: str = Field(min_length=4)
+    input_sample_rate: int = Field(default=16000, ge=8000, le=96000)
+    transcript: str = Field(default="", max_length=2400)
+    lesson_id: str | None = None
+    target_stress_words: list[str] = Field(default_factory=list)
+    locale: Literal["en", "ar-EG"] = "en"
+

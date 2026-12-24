@@ -18,9 +18,11 @@ from open_voice.curriculum.loader import get_curriculum
 from open_voice.llm.router import LLMRouter
 from open_voice.memory.store import MemoryStore
 from open_voice.observability.telemetry import TelemetryLedger, configure_telemetry
+from open_voice.voice import PronunciationScorer, SpeechToTextEngine, TextToSpeechEngine
 
 from .routes_memory import router as memory_router
 from .routes_tutor import router as tutor_router
+from .routes_voice import router as voice_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,6 +34,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         configure_telemetry(service_name=cfg.otel_service_name)
         curriculum = get_curriculum()
         router = LLMRouter(settings=cfg)
+        stt_engine = SpeechToTextEngine(settings=cfg)
+        tts_engine = TextToSpeechEngine(settings=cfg)
+        pronunciation_scorer = PronunciationScorer()
         memory_store = MemoryStore(db_path=cfg.db_path)
         await memory_store.init()
 
@@ -59,6 +64,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.settings = cfg
             app.state.curriculum = curriculum
             app.state.llm_router = router
+            app.state.stt_engine = stt_engine
+            app.state.tts_engine = tts_engine
+            app.state.pronunciation_scorer = pronunciation_scorer
             app.state.memory_store = memory_store
             app.state.telemetry_ledger = ledger
             app.state.tutor_service = tutor_service
@@ -71,7 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="Open Voice Agentic API",
         version=__version__,
-        description="Multi-agent English learning platform powered by LangGraph, FastAPI, 3-tier memory, and OpenTelemetry.",
+        description="Multi-agent English learning platform powered by LangGraph, FastAPI, duplex voice streaming, 3-tier memory, and OpenTelemetry.",
         lifespan=lifespan,
     )
 
@@ -85,6 +93,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/health", tags=["system"])
     async def health() -> dict:
         provider = cfg.resolve_active_provider()
+        stt_provider = cfg.resolve_stt_provider()
+        tts_provider = cfg.resolve_tts_provider()
         curriculum = get_curriculum()
         return {
             "status": "ok",
@@ -92,6 +102,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "provider": provider,
             "fast_model": cfg.resolve_model_name("fast", provider),
             "reasoning_model": cfg.resolve_model_name("reasoning", provider),
+            "stt_provider": stt_provider,
+            "tts_provider": tts_provider,
+            "voice_ws": True,
             "lessons_count": curriculum.lesson_count,
             "pals_count": len(curriculum.pals),
             "scenarios_count": len(curriculum.scenarios),
@@ -99,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(tutor_router)
     app.include_router(memory_router)
+    app.include_router(voice_router)
 
     dist_path = Path(cfg.dist_dir)
     if dist_path.exists():
