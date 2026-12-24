@@ -10,6 +10,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProvider = Literal["auto", "local", "openai", "gemini", "anthropic"]
 ResolvedProvider = Literal["local", "openai", "gemini", "anthropic"]
+STTProvider = Literal["auto", "local", "openai", "gemini"]
+ResolvedSTTProvider = Literal["local", "openai", "gemini"]
+TTSProvider = Literal["auto", "local", "openai"]
+ResolvedTTSProvider = Literal["local", "openai"]
 
 DEFAULT_FAST_MODELS: dict[ResolvedProvider, str] = {
     "openai": "gpt-4o-mini",
@@ -23,6 +27,17 @@ DEFAULT_REASONING_MODELS: dict[ResolvedProvider, str] = {
     "gemini": "gemini-2.5-pro",
     "anthropic": "claude-sonnet-4-5",
     "local": "local-heuristic-reasoning",
+}
+
+DEFAULT_STT_MODELS: dict[ResolvedSTTProvider, str] = {
+    "openai": "whisper-1",
+    "gemini": "gemini-2.5-flash",
+    "local": "local-acoustic-stt",
+}
+
+DEFAULT_TTS_MODELS: dict[ResolvedTTSProvider, str] = {
+    "openai": "tts-1",
+    "local": "local-harmonic-tts",
 }
 
 
@@ -40,6 +55,17 @@ class Settings(BaseSettings):
     llm_provider: LLMProvider = "auto"
     fast_model: str = ""
     reasoning_model: str = ""
+
+    stt_provider: STTProvider = "auto"
+    stt_model: str = ""
+    tts_provider: TTSProvider = "auto"
+    tts_model: str = ""
+    tts_voice: str = "nova"
+    tts_pace_scale: float = 0.02
+
+    vad_silence_timeout_ms: float = 500.0
+    vad_barge_in_ms: float = 140.0
+    vad_min_speech_ms: float = 100.0
 
     openai_api_key: str | None = Field(
         default=None,
@@ -74,12 +100,19 @@ class Settings(BaseSettings):
         ),
     )
 
+    def _has_openai_endpoint(self) -> bool:
+        return bool(
+            self.openai_api_key
+            or "localhost" in self.openai_base_url
+            or "127.0.0.1" in self.openai_base_url
+        )
+
     def resolve_active_provider(self) -> ResolvedProvider:
         """Select the active LLM provider based on config and available API keys."""
         if self.llm_provider == "local":
             return "local"
         if self.llm_provider == "openai":
-            return "openai" if self.openai_api_key or "localhost" in self.openai_base_url or "127.0.0.1" in self.openai_base_url else "local"
+            return "openai" if self._has_openai_endpoint() else "local"
         if self.llm_provider == "gemini":
             return "gemini" if self.gemini_api_key else "local"
         if self.llm_provider == "anthropic":
@@ -93,9 +126,45 @@ class Settings(BaseSettings):
             return "anthropic"
         return "local"
 
-    def resolve_model_name(self, tier: Literal["fast", "reasoning"], provider: ResolvedProvider | None = None) -> str:
+    def resolve_model_name(
+        self, tier: Literal["fast", "reasoning"], provider: ResolvedProvider | None = None
+    ) -> str:
         """Return the configured or default model identifier for a routing tier."""
         active = provider or self.resolve_active_provider()
         if tier == "fast":
             return self.fast_model or DEFAULT_FAST_MODELS[active]
         return self.reasoning_model or DEFAULT_REASONING_MODELS[active]
+
+    def resolve_stt_provider(self) -> ResolvedSTTProvider:
+        if self.stt_provider == "local":
+            return "local"
+        if self.stt_provider == "openai":
+            return "openai" if self._has_openai_endpoint() else "local"
+        if self.stt_provider == "gemini":
+            return "gemini" if self.gemini_api_key else "local"
+        if self.llm_provider == "local":
+            return "local"
+        if self.openai_api_key:
+            return "openai"
+        if self.gemini_api_key:
+            return "gemini"
+        return "local"
+
+    def resolve_stt_model(self, provider: ResolvedSTTProvider | None = None) -> str:
+        active = provider or self.resolve_stt_provider()
+        return self.stt_model or DEFAULT_STT_MODELS[active]
+
+    def resolve_tts_provider(self) -> ResolvedTTSProvider:
+        if self.tts_provider == "local":
+            return "local"
+        if self.tts_provider == "openai":
+            return "openai" if self._has_openai_endpoint() else "local"
+        if self.llm_provider == "local":
+            return "local"
+        if self.openai_api_key:
+            return "openai"
+        return "local"
+
+    def resolve_tts_model(self, provider: ResolvedTTSProvider | None = None) -> str:
+        active = provider or self.resolve_tts_provider()
+        return self.tts_model or DEFAULT_TTS_MODELS[active]
