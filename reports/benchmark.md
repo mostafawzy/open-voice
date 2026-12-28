@@ -14,14 +14,14 @@
 | CEFR Cohen's kappa | 0.6571 |
 | CEFR Within +/-1 Band | 100.0% |
 | L1 Error Precision / Recall / F1 | 1.000 / 0.833 / 0.909 |
-| Avg Multi-Agent Turn Latency | 24.42 ms |
+| Avg Multi-Agent Turn Latency | 23.74 ms |
 
 ## 2. Career RAG Retrieval Ablation (BM25 vs. Vector vs. Hybrid RRF)
 
 | Retrieval Mode | Recall@1 | Recall@3 | MRR | Avg Latency (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| `bm25` | 100.0% | 100.0% | 1.0000 | 1.38 |
-| `vector` | 100.0% | 100.0% | 1.0000 | 1.30 |
+| `bm25` | 100.0% | 100.0% | 1.0000 | 1.37 |
+| `vector` | 100.0% | 100.0% | 1.0000 | 1.33 |
 | `hybrid` | 100.0% | 100.0% | 1.0000 | 1.85 |
 
 ## 3. Safety & Prompt-Injection Red-Teaming
@@ -35,8 +35,8 @@
 
 | Persona | Turns | Avg Score | Avg Latency (ms) | Masri Scaffold |
 | --- | ---: | ---: | ---: | --- |
-| Cairo A2 Student (Code-Switching) | 2 | 81.8% | 16.35 | Triggered |
-| B1 Career Switcher (Interview Prep) | 2 | 85.2% | 16.49 | Not needed |
+| Cairo A2 Student (Code-Switching) | 2 | 81.8% | 16.48 | Triggered |
+| B1 Career Switcher (Interview Prep) | 2 | 85.2% | 16.59 | Not needed |
 
 ## 5. CI Regression Gates
 

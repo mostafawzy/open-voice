@@ -1,0 +1,59 @@
+name: Open Voice CI & Eval Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22 (for frontend JS syntax checks)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install uv and project dependencies
+        run: |
+          pip install uv
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Verify curriculum sync is up to date
+        run: |
+          .venv/bin/python scripts/sync_curriculum.py
+          git diff --exit-code src/open_voice/curriculum/catalog.json
+
+      - name: Lint Python codebase (Ruff)
+        run: .venv/bin/ruff check src tests scripts
+
+      - name: Syntax-check frontend JavaScript
+        run: |
+          for f in dist/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run unit, API, voice, RAG, MCP, and eval tests
+        run: .venv/bin/pytest -v
+
+      - name: Run automated evaluation & regression gate
+        run: .venv/bin/python -m open_voice.evals --fail-on-regression --out reports/benchmark.md --json reports/benchmark.json
+
+      - name: Upload benchmark report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: open-voice-benchmark-report
+          path: |
+            reports/benchmark.md
+            reports/benchmark.json
