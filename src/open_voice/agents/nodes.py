@@ -83,8 +83,9 @@ def create_agent_nodes(
     router: LLMRouter,
     memory: MemoryStore,
     telemetry_ledger: TelemetryLedger,
+    rag_engine: Any = None,
 ) -> dict[str, Any]:
-    """Build node callables bound to curriculum, LLM router, memory store, and telemetry ledger."""
+    """Build node callables bound to curriculum, LLM router, memory store, telemetry, and optional Career RAG."""
     tracer = get_tracer("open_voice.graph")
 
     async def orchestrator_node(state: TutorGraphState) -> dict[str, Any]:
@@ -123,6 +124,7 @@ def create_agent_nodes(
                         "item_id": lesson.id,
                         "title": lesson.title,
                         "skill": lesson.skill,
+                        "world_id": lesson.world_id,
                         "pal_id": lesson.pal_id,
                         "cefr_level": lesson.cefr_level,
                         "model": lesson.model,
@@ -150,6 +152,21 @@ def create_agent_nodes(
                     "hidden_constraint": scenario.hidden_constraint,
                     "rubric_criteria": list(scenario.rubric_criteria),
                 }
+
+            if rag_engine is not None and (
+                item_id in {"interview", "cv", "profile", "team", "pitch"}
+                or scenario_ctx.get("world_id") == "work"
+            ):
+                rag_hits = await rag_engine.retrieve(
+                    learner_id,
+                    f"{scenario_ctx['title']} {user_input}",
+                    top_k=3,
+                )
+                if rag_hits:
+                    scenario_ctx["grounded_chunks"] = [
+                        f"[{h.chunk.doc_kind}:{h.chunk.section_title}] {h.chunk.content}"
+                        for h in rag_hits
+                    ]
 
             active_pal = scenario_ctx["pal_id"]
             snapshot = await memory.get_learner_snapshot(

@@ -34,6 +34,7 @@ def build_tutor_graph(
     memory: MemoryStore,
     telemetry_ledger: TelemetryLedger,
     checkpointer: BaseCheckpointSaver | None = None,
+    rag_engine: Any = None,
 ):
     """Build and compile the Open Voice parallel multi-agent StateGraph."""
     nodes = create_agent_nodes(
@@ -41,6 +42,7 @@ def build_tutor_graph(
         router=router,
         memory=memory,
         telemetry_ledger=telemetry_ledger,
+        rag_engine=rag_engine,
     )
     builder = StateGraph(TutorGraphState)
 
@@ -118,17 +120,20 @@ class TutorService:
         memory: MemoryStore,
         telemetry_ledger: TelemetryLedger,
         checkpointer: BaseCheckpointSaver | None = None,
+        rag_engine: Any = None,
     ) -> None:
         self.curriculum = curriculum
         self.router = router
         self.memory = memory
         self.telemetry_ledger = telemetry_ledger
+        self.rag_engine = rag_engine
         self.graph = build_tutor_graph(
             curriculum=curriculum,
             router=router,
             memory=memory,
             telemetry_ledger=telemetry_ledger,
             checkpointer=checkpointer,
+            rag_engine=rag_engine,
         )
 
     async def start_session(

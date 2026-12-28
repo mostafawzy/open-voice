@@ -85,3 +85,33 @@ class PronunciationEvaluateRequest(BaseModel):
     target_stress_words: list[str] = Field(default_factory=list)
     locale: Literal["en", "ar-EG"] = "en"
 
+
+class CareerDocumentIngestRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    doc_kind: Literal["cv", "job_description", "project_notes"] = "cv"
+    title: str = Field(min_length=1, max_length=160)
+    content: str = Field(min_length=10, max_length=40000)
+
+
+class CareerSearchRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    query: str = Field(min_length=1, max_length=500)
+    mode: Literal["hybrid", "bm25", "vector"] = "hybrid"
+    doc_kind: Literal["cv", "job_description", "project_notes"] | None = None
+    top_k: int = Field(default=4, ge=1, le=20)
+    target_skills: list[str] = Field(default_factory=list)
+
+
+class InterviewPrepareRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    focus_topic: str = Field(default="", max_length=240)
+    locale: Literal["en", "ar-EG"] = "en"
+
+
+class InterviewVerifyRequest(BaseModel):
+    learner_id: str = Field(default="anon", min_length=1, max_length=120)
+    question: str = Field(min_length=3, max_length=1000)
+    answer: str = Field(min_length=3, max_length=4000)
+    locale: Literal["en", "ar-EG"] = "en"
+
+

@@ -18,9 +18,11 @@ from open_voice.curriculum.loader import get_curriculum
 from open_voice.llm.router import LLMRouter
 from open_voice.memory.store import MemoryStore
 from open_voice.observability.telemetry import TelemetryLedger, configure_telemetry
+from open_voice.rag import CareerRAGEngine
 from open_voice.voice import PronunciationScorer, SpeechToTextEngine, TextToSpeechEngine
 
 from .routes_memory import router as memory_router
+from .routes_rag import router as rag_router
 from .routes_tutor import router as tutor_router
 from .routes_voice import router as voice_router
 
@@ -44,6 +46,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Share the single SQLite connection to avoid write locks and support ':memory:'.
         await ledger.init(conn=memory_store.connection)
 
+        rag_engine = CareerRAGEngine(db_path=cfg.db_path, router=router)
+        await rag_engine.init(conn=memory_store.connection)
+
         async with AsyncExitStack() as stack:
             if str(cfg.checkpoint_path) == ":memory:":
                 checkpointer = MemorySaver()
@@ -59,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 memory=memory_store,
                 telemetry_ledger=ledger,
                 checkpointer=checkpointer,
+                rag_engine=rag_engine,
             )
 
             app.state.settings = cfg
@@ -69,17 +75,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.pronunciation_scorer = pronunciation_scorer
             app.state.memory_store = memory_store
             app.state.telemetry_ledger = ledger
+            app.state.rag_engine = rag_engine
             app.state.tutor_service = tutor_service
             try:
                 yield
             finally:
+                await rag_engine.close()
                 await ledger.close()
                 await memory_store.close()
 
     app = FastAPI(
         title="Open Voice Agentic API",
         version=__version__,
-        description="Multi-agent English learning platform powered by LangGraph, FastAPI, duplex voice streaming, 3-tier memory, and OpenTelemetry.",
+        description="Multi-agent English learning platform powered by LangGraph, FastAPI, duplex voice streaming, Agentic Career RAG, 3-tier memory, and OpenTelemetry.",
         lifespan=lifespan,
     )
 
@@ -105,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "stt_provider": stt_provider,
             "tts_provider": tts_provider,
             "voice_ws": True,
+            "rag": True,
             "lessons_count": curriculum.lesson_count,
             "pals_count": len(curriculum.pals),
             "scenarios_count": len(curriculum.scenarios),
@@ -113,6 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tutor_router)
     app.include_router(memory_router)
     app.include_router(voice_router)
+    app.include_router(rag_router)
 
     dist_path = Path(cfg.dist_dir)
     if dist_path.exists():
