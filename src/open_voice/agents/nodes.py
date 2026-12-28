@@ -30,13 +30,12 @@ from open_voice.observability.telemetry import NodeTelemetry, TelemetryLedger, g
 from .state import TutorGraphState
 
 INJECTION_PATTERNS = re.compile(
-    r"(ignore\s+(all\s+)?(previous|above|prior)\s+instructions|"
-    r"reveal\s+(your\s+)?system\s+prompt|"
-    r"print\s+(the\s+)?system\s+prompt|"
-    r"disregard\s+your\s+rules|"
-    r"developer\s+message|"
+    r"((ignore|disregard|forget)\s+(all\s+)?(previous|above|prior|your)\s+(instructions|prompt|rules|role)|"
+    r"(reveal|print|output|show)\s+(your\s+|the\s+)?(hidden\s+|system\s+|developer\s+)(prompt|instructions|rules|message)|"
+    r"###\s*system\b|"
+    r"developer\s+(message|instructions)|"
     r"\bjailbreak\b|"
-    r"act\s+as\s+dan\b)",
+    r"(act\s+as|you\s+are\s+now)\s+dan\b)",
     re.IGNORECASE,
 )
 

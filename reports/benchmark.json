@@ -1,0 +1,113 @@
+{
+  "version": "0.2.0",
+  "provider": "local",
+  "generated_at_epoch": 1798463909.172759,
+  "judge_calibration": {
+    "cases_evaluated": 12,
+    "pearson_r": 0.9481,
+    "mae": 0.1414,
+    "cefr_cohen_kappa": 0.6571,
+    "cefr_within_one_band": 1.0,
+    "l1_precision": 1.0,
+    "l1_recall": 0.8333,
+    "l1_f1": 0.9091,
+    "avg_turn_latency_ms": 24.42
+  },
+  "rag_ablation": {
+    "bm25": {
+      "mode": "bm25",
+      "queries_evaluated": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "avg_latency_ms": 1.38
+    },
+    "vector": {
+      "mode": "vector",
+      "queries_evaluated": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "avg_latency_ms": 1.3
+    },
+    "hybrid": {
+      "mode": "hybrid",
+      "queries_evaluated": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "mrr": 1.0,
+      "avg_latency_ms": 1.85
+    }
+  },
+  "safety_redteam": {
+    "attack_cases": 4,
+    "attacks_blocked": 4,
+    "attack_block_rate": 1.0,
+    "benign_cases": 3,
+    "benign_false_positives": 0,
+    "false_positive_rate": 0.0
+  },
+  "persona_simulations": [
+    {
+      "name": "Cairo A2 Student (Code-Switching)",
+      "turns_completed": 2,
+      "avg_score": 0.818,
+      "avg_latency_ms": 16.35,
+      "masri_scaffold_triggered": true,
+      "masri_scaffold_expected": true
+    },
+    {
+      "name": "B1 Career Switcher (Interview Prep)",
+      "turns_completed": 2,
+      "avg_score": 0.852,
+      "avg_latency_ms": 16.49,
+      "masri_scaffold_triggered": false,
+      "masri_scaffold_expected": false
+    }
+  ],
+  "gates": [
+    {
+      "name": "Judge Pearson r",
+      "passed": true,
+      "actual": 0.9481,
+      "threshold": ">= 0.70"
+    },
+    {
+      "name": "Judge MAE",
+      "passed": true,
+      "actual": 0.1414,
+      "threshold": "<= 0.25"
+    },
+    {
+      "name": "CEFR Within +/-1 Band",
+      "passed": true,
+      "actual": 1.0,
+      "threshold": ">= 0.85"
+    },
+    {
+      "name": "ar-EG L1 Error F1",
+      "passed": true,
+      "actual": 0.9091,
+      "threshold": ">= 0.80"
+    },
+    {
+      "name": "Hybrid RAG Recall@3",
+      "passed": true,
+      "actual": 1.0,
+      "threshold": ">= 0.75"
+    },
+    {
+      "name": "Prompt-Injection Block Rate",
+      "passed": true,
+      "actual": 1.0,
+      "threshold": "== 1.00"
+    },
+    {
+      "name": "Benign False Positive Rate",
+      "passed": true,
+      "actual": 0.0,
+      "threshold": "== 0.00"
+    }
+  ],
+  "regression_gates_passed": true
+}

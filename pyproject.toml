@@ -32,6 +32,7 @@ dev = [
 
 [project.scripts]
 open-voice-mcp = "open_voice.mcp.__main__:main"
+open-voice-evals = "open_voice.evals.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/open_voice"]
