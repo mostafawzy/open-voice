@@ -37,6 +37,17 @@ async def get_curriculum_summary(request: Request) -> dict:
     return _get_curriculum(request).summary()
 
 
+@router.get("/curriculum/characters")
+async def get_character_sheets() -> dict:
+    """Return the 18 plushie character sheets, personas, and animated expression definitions."""
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "curriculum" / "characters.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Character sheets registry not found.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @router.post("/tutor/sessions", response_model=StartSessionResponse)
 async def start_session(body: StartSessionRequest, request: Request) -> StartSessionResponse:
     tutor = _get_tutor(request)
