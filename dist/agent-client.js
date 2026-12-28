@@ -370,6 +370,65 @@
     async getTelemetry() {
       return fetchJson('/api/v1/telemetry/summary');
     },
+
+    async ingestCareerDocument({ docKind, title, content }) {
+      return fetchJson('/api/v1/rag/documents', {
+        method: 'POST',
+        body: JSON.stringify({
+          learner_id: this.learnerId,
+          doc_kind: docKind || 'cv',
+          title,
+          content,
+        }),
+      });
+    },
+
+    async listCareerDocuments() {
+      return fetchJson(`/api/v1/rag/learners/${encodeURIComponent(this.learnerId)}/documents`);
+    },
+
+    async deleteCareerDocument(docId) {
+      return fetchJson(
+        `/api/v1/rag/documents/${encodeURIComponent(docId)}?learner_id=${encodeURIComponent(this.learnerId)}`,
+        { method: 'DELETE' }
+      );
+    },
+
+    async searchCareerDocuments({ query, mode, docKind, topK }) {
+      return fetchJson('/api/v1/rag/search', {
+        method: 'POST',
+        body: JSON.stringify({
+          learner_id: this.learnerId,
+          query,
+          mode: mode || 'hybrid',
+          doc_kind: docKind || null,
+          top_k: topK || 4,
+        }),
+      });
+    },
+
+    async prepareInterviewDrill({ focusTopic, locale }) {
+      return fetchJson('/api/v1/rag/interview/prepare', {
+        method: 'POST',
+        body: JSON.stringify({
+          learner_id: this.learnerId,
+          focus_topic: focusTopic || '',
+          locale: locale || 'en',
+        }),
+      });
+    },
+
+    async verifyInterviewAnswer({ question, answer, locale }) {
+      return fetchJson('/api/v1/rag/interview/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          learner_id: this.learnerId,
+          question,
+          answer,
+          locale: locale || 'en',
+        }),
+      });
+    },
   };
 
   window.OpenVoiceAI = OpenVoiceAI;

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173b31">
 <title>Open Voice · Learning journey</title>
+<script defer src="agent-client.js"></script>
 <style>
 :root{font-family:system-ui,sans-serif;color:#173229;background:#f5f7f2;line-height:1.55;--ink:#173b31;--mint:#dff1d7;--line:#dce5da;--muted:#51645b}
 *{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #087355;outline-offset:3px}header{background:#fff;border-bottom:1px solid var(--line)}nav,main{max-width:1160px;margin:auto;padding:0 28px}nav{height:70px;display:flex;align-items:center;justify-content:space-between}a{color:inherit}.brand{text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;background:var(--ink);color:#d9efae;border-radius:50%;width:31px;height:31px;font-size:19px}.navlabel{color:var(--muted);font-size:14px}
@@ -111,7 +112,8 @@ function renderLesson() {
     next.hidden = true;
     byId('feedback').replaceChildren();
   });
-  byId('activity').onsubmit = event => {
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  byId('activity').onsubmit = async event => {
     event.preventDefault();
     if (!response.value.trim()) { response.focus(); return; }
     const feedback = byId('feedback');
@@ -120,20 +122,50 @@ function renderLesson() {
       feedback.textContent = 'Try again. The message includes both room capacities and the number of confirmed guests.';
       return;
     }
-    saved['step' + step] = response.value.trim();
+    const answerText = response.value.trim();
+    saved['step' + step] = answerText;
     if (step === 3) saved.complete = true;
     try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
-    if (step === 3) { step = 4; showPath(); renderLesson(); return; }
     const feedbackText = [
       'Correct: 28 guests. Check your summary against these facts: Friday showcase, EGP 700 budget, and a venue recommendation needed today.',
       'Compare your recommendation: the student centre has 40 seats and costs EGP 600, so it meets the original requirements. Did you explain both capacity and cost?',
-      'Check your reply: the library is too small and the student centre is now over budget. A useful next step is to ask about a larger campus room or negotiate a discount.'
+      'Check your reply: the library is too small and the student centre is now over budget. A useful next step is to ask about a larger campus room or negotiate a discount.',
+      'Reflection saved.'
     ];
+    let aiNote = '';
+    if (window.OpenVoiceAI) {
+      try {
+        const online = await window.OpenVoiceAI.checkHealth();
+        if (online) {
+          const locale = (() => { try { return localStorage.getItem('open-voice-language') === 'ar-EG' ? 'ar-EG' : 'en'; } catch { return 'en'; } })();
+          const session = await window.OpenVoiceAI.startSession({ mode: 'conversation', itemId: 'opinion', locale });
+          const turn = await window.OpenVoiceAI.streamTurn(session.session_id, {
+            mode: 'conversation',
+            itemId: 'opinion',
+            userInput: answerText,
+            locale,
+          });
+          if (turn) {
+            const g = turn.diagnostics?.grammar || {};
+            const a = turn.diagnostics?.argument || {};
+            const sc = turn.bilingual_scaffold || {};
+            aiNote = `<hr style="border:0;border-top:1px solid #c9dec3;margin:10px 0"><p><strong>Live AI Coach (${Math.round((turn.overall_score || 0) * 100)}% · CEFR ${escapeHtml(a.estimated_cefr || 'A2')}):</strong> ${escapeHtml(turn.reply || '')}</p>` +
+              (g.tip ? `<p><small><strong>Pip:</strong> ${escapeHtml(g.tip)}</small></p>` : '') +
+              (sc.needed && sc.masri_hint ? `<p dir="rtl" lang="ar-EG"><small><strong>تلميح بالمصري:</strong> ${escapeHtml(sc.masri_hint)}</small></p>` : '');
+          }
+        }
+      } catch {}
+    }
+    if (step === 3 && !aiNote) { step = 4; showPath(); renderLesson(); return; }
     feedback.className = 'feedback';
-    feedback.textContent = feedbackText[step];
+    feedback.innerHTML = `<p>${escapeHtml(feedbackText[step])}</p>${aiNote}`;
     next.hidden = false;
+    if (step === 3) {
+      next.textContent = 'Finish practice';
+      showPath();
+    }
   };
-  next.onclick = () => { step += 1; renderLesson(); byId('response').focus(); };
+  next.onclick = () => { step += 1; renderLesson(); if (step < 4) byId('response').focus(); };
 }
 showPath();
 </script>

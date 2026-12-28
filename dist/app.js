@@ -24,7 +24,7 @@ const finished = id => attempts.some(attempt => attempt.id === id);
 const escapeText = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const startButton = (id, label) => '<button class="btn" data-start="' + id + '">' + label + '</button>';
 function render() {
-  const section = ['today','journey','practice','progress'].find(view => '#' + view === location.hash) || 'today';
+  const section = ['today','journey','practice','career','progress'].find(view => '#' + view === location.hash) || 'today';
   document.querySelectorAll('nav a').forEach(link => {
     if (link.hash === '#' + section) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -32,15 +32,17 @@ function render() {
   const next = scenarios.find(item => !finished(item.id)) || scenarios[0];
   const cards = scenarios.map(item => '<article class="card"><p class="small">' + item.topic + ' · ' + item.time + ' min</p><h2>' + item.title + '</h2>' + startButton(item.id, finished(item.id) ? 'Practice again' : 'Start practice') + '</article>').join('');
   const pages = {
-    today:'<section class="hero"><div><p class="small">Today’s practice · ' + next.time + ' min</p><h1>' + next.title + '.</h1><p>Listen to a situation, share your view, and see how the conversation changes.</p>' + startButton(next.id, 'Start practice') + '</div><div class="art" aria-hidden="true"><span class="echo">✦</span><span class="bubble">•••</span><span class="spark">✧</span></div></section><section class="section grid"><article class="card"><h2>Your journey</h2><p>See how a short speaking task leads to interviews, teamwork, and your final project.</p><a class="btn secondary" href="#journey">Open journey</a></article><article class="card"><h2>Try something different</h2><p>Practice a voice note, an interview question, or a decision with your team.</p><a class="btn secondary" href="#practice">Explore practice</a></article></section>',
+    today:'<section class="hero"><div><p class="small">Today’s practice · ' + next.time + ' min</p><h1>' + next.title + '.</h1><p>Listen to a situation, share your view, and see how the conversation changes.</p>' + startButton(next.id, 'Start practice') + '</div><div class="art" aria-hidden="true"><span class="echo">✦</span><span class="bubble">•••</span><span class="spark">✧</span></div></section><section class="section grid"><article class="card"><h2>Your journey</h2><p>See how a short speaking task leads to interviews, teamwork, and your final project.</p><a class="btn secondary" href="#journey">Open journey</a></article><article class="card"><h2>Career RAG Studio</h2><p>Upload your CV &amp; target JD for grounded mock interviews with faithfulness auditing.</p><a class="btn secondary" href="#career">Open Career RAG</a></article></section>',
     journey:'<h1>Your journey</h1><p class="muted">Open a chapter to see what you’ll practice.</p><ol class="path">' + chapters.map(([title,description,id], index) => '<li><span class="node">' + (id && finished(id) ? '✓' : index + 1) + '</span><details class="card"' + (index === 0 ? ' open' : '') + '><summary>' + title + '</summary><p>' + description + '</p>' + (id ? startButton(id, finished(id) ? 'Practice again' : 'Start practice') : '<span class="status">Planned chapter</span>') + '</details></li>').join('') + '</ol>',
-    practice:'<h1>Practice</h1><p class="muted">Choose a situation you want to get better at.</p><section class="grid">' + cards + '<article class="card"><p class="small">Listening Lab</p><h2>Summarize a voice note</h2><p>Work out which room fits a student event and adapt when the budget changes.</p><a class="btn secondary" href="listening.html">Open listening lesson</a></article></section>',
+    practice:'<h1>Practice</h1><p class="muted">Choose a situation you want to get better at.</p><section class="grid">' + cards + '<article class="card"><p class="small">Agentic Career RAG</p><h2>CV &times; JD Mock Interview</h2><p>Index your CV and target Job Description for hybrid BM25 + vector grounded interview drills.</p><a class="btn secondary" href="#career">Open Career RAG</a></article><article class="card"><p class="small">Listening Lab</p><h2>Summarize a voice note</h2><p>Work out which room fits a student event and adapt when the budget changes.</p><a class="btn secondary" href="listening.html">Open listening lesson</a></article></section>',
+    career:'<h1>Career RAG Interview Studio</h1><p class="muted">Index your CV and target Job Description (SQLite FTS5 BM25 + dense vector RRF) to synthesize grounded STAR interview drills and verify answer faithfulness.</p><div id="careerStudio"><p class="small">Checking AI backend…</p></div>',
     progress:'<h1>Your progress</h1><p class="muted">' + (storageAvailable ? 'Written reflections and transcripts are saved in this browser. Recordings are available during the lesson.' : 'Storage is unavailable. Progress is available for this visit.') + '</p>' + (!attempts.length ? '<div class="empty"><h2>Your first attempt starts here</h2><p>Finish a scenario to see your responses and the skill you practiced.</p><a class="btn" href="#today">Find a practice</a></div>' : '<section class="grid">' + scenarios.filter(item => finished(item.id)).map(item => {
       const latest = [...attempts].reverse().find(attempt => attempt.id === item.id);
       return '<article class="card"><p class="small">' + item.topic + ' · Completed practice</p><h2>' + item.title + '</h2><details><summary>View your latest responses</summary><p class="attempt"><strong>First response</strong><br>' + escapeText(latest.first) + '</p><p class="attempt"><strong>Follow-up response</strong><br>' + escapeText(latest.second) + '</p><p class="attempt"><strong>Revision</strong><br>' + escapeText(latest.revision) + '</p></details>' + startButton(item.id,'Practice again') + '</article>';
     }).join('') + '</section>')
   };
   screen.innerHTML = pages[section];
+  if (section === 'career') initCareerStudio();
 }
 let scenario, initial, followup, note, audioUrl, recording, capture;
 let generation = 0;
@@ -382,6 +384,183 @@ function showStep(step) {
   title.focus();
 }
 let scenarioReply = '';
+let currentDrill = null;
+async function initCareerStudio() {
+  const host = document.querySelector('#careerStudio');
+  if (!host) return;
+  const ok = window.OpenVoiceAI ? await window.OpenVoiceAI.checkHealth() : false;
+  if (!ok) {
+    host.innerHTML = `<article class="card"><h2>Backend offline</h2><p class="muted">Career RAG requires the local FastAPI server. Start it with <code>uvicorn open_voice.api.app:app --port 8000</code> and reload this page.</p></article>`;
+    return;
+  }
+  host.innerHTML = `<section class="grid">
+    <article class="card">
+      <p class="small">1 · Index career documents</p>
+      <h2>CV &amp; Job Description</h2>
+      <form id="ragIngestForm">
+        <label for="ragKind">Document type</label>
+        <select id="ragKind" style="width:100%;padding:8px;margin:4px 0 10px;border-radius:8px;border:1px solid #c9c3b6">
+          <option value="cv">CV / Resume</option>
+          <option value="job_description">Target Job Description (JD)</option>
+          <option value="project_notes">Project Notes</option>
+        </select>
+        <label for="ragTitle">Title</label>
+        <input id="ragTitle" required maxlength="140" placeholder="e.g., Applied AI Engineer CV" style="width:100%;padding:8px;margin:4px 0 10px;border-radius:8px;border:1px solid #c9c3b6">
+        <label for="ragContent">Paste text (markdown or bullets)</label>
+        <textarea id="ragContent" required maxlength="25000" placeholder="Paste your CV or target Job Description…"></textarea>
+        <div class="actions">
+          <button class="btn" type="submit">Index into Career RAG</button>
+          <button class="btn secondary" type="button" id="ragLoadSample">Load sample AI Engineer CV &amp; JD</button>
+        </div>
+        <p class="small" id="ragIngestStatus" role="status"></p>
+      </form>
+      <div id="ragDocList" style="margin-top:12px"></div>
+    </article>
+    <article class="card">
+      <p class="small">2 · Grounded STAR mock interview &amp; verification</p>
+      <h2>Prepare &amp; Verify</h2>
+      <label for="ragFocus">Optional focus topic</label>
+      <input id="ragFocus" maxlength="200" placeholder="e.g., latency optimization, hybrid RAG, LangGraph" style="width:100%;padding:8px;margin:4px 0 10px;border-radius:8px;border:1px solid #c9c3b6">
+      <div class="actions">
+        <button class="btn" type="button" id="ragPrepBtn">Prepare Grounded Drill</button>
+      </div>
+      <div id="ragDrillBox" style="margin-top:14px"></div>
+      <form id="ragVerifyForm" hidden style="margin-top:14px">
+        <label for="ragAnswer">Your interview answer</label>
+        <textarea id="ragAnswer" required maxlength="3500" placeholder="Answer using STAR + real metrics from your CV…"></textarea>
+        <div class="actions">
+          <button class="btn" type="submit">Verify Faithfulness &amp; JD Alignment</button>
+        </div>
+      </form>
+      <div id="ragVerifyBox" style="margin-top:14px"></div>
+    </article>
+  </section>`;
+
+  const refreshDocs = async () => {
+    const box = host.querySelector('#ragDocList');
+    try {
+      const data = await window.OpenVoiceAI.listCareerDocuments();
+      if (!data.documents.length) {
+        box.innerHTML = '<p class="small muted">No documents indexed yet. Paste a CV and JD or load the sample.</p>';
+        return;
+      }
+      box.innerHTML = data.documents.map(d =>
+        `<div class="ai-rubric" style="margin-top:8px"><div class="ai-rubric-head"><strong>${escapeText(d.title)}</strong><span>${escapeText(d.doc_kind)} · ${d.chunk_count} chunks</span><button type="button" class="btn secondary ai-mini-btn" data-del-doc="${escapeText(d.doc_id)}">Remove</button></div><p class="small">Skills: ${escapeText((d.extracted_skills || []).slice(0, 8).join(', ') || 'none detected')}</p></div>`
+      ).join('');
+      box.querySelectorAll('[data-del-doc]').forEach(btn => {
+        btn.onclick = async () => {
+          await window.OpenVoiceAI.deleteCareerDocument(btn.dataset.delDoc);
+          refreshDocs();
+        };
+      });
+    } catch {
+      box.innerHTML = '<p class="small muted">Could not load indexed documents.</p>';
+    }
+  };
+
+  host.querySelector('#ragIngestForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const status = host.querySelector('#ragIngestStatus');
+    status.textContent = 'Chunking and indexing into FTS5 + vector store…';
+    try {
+      const doc = await window.OpenVoiceAI.ingestCareerDocument({
+        docKind: host.querySelector('#ragKind').value,
+        title: host.querySelector('#ragTitle').value.trim(),
+        content: host.querySelector('#ragContent').value.trim(),
+      });
+      status.textContent = `Indexed "${doc.title}" (${doc.chunk_count} chunks, ${(doc.extracted_skills || []).length} skills).`;
+      host.querySelector('#ragTitle').value = '';
+      host.querySelector('#ragContent').value = '';
+      refreshDocs();
+    } catch (err) {
+      status.textContent = 'Index failed: ' + (err.message || 'error');
+    }
+  };
+
+  host.querySelector('#ragLoadSample').onclick = async () => {
+    const status = host.querySelector('#ragIngestStatus');
+    status.textContent = 'Indexing sample CV and JD…';
+    try {
+      await window.OpenVoiceAI.ingestCareerDocument({
+        docKind: 'cv',
+        title: 'Sample Applied AI Engineer CV',
+        content: '# Experience\n- Built a LangGraph multi-agent voice tutor in Python and FastAPI serving 12,000 monthly learners, cutting p95 latency by 42%.\n- Engineered a hybrid BM25 + dense vector RAG pipeline with SQLite FTS5 and RRF, boosting Recall@3 by 28%.\n- Deployed with Docker, OpenTelemetry tracing, and automated pytest CI/CD.',
+      });
+      await window.OpenVoiceAI.ingestCareerDocument({
+        docKind: 'job_description',
+        title: 'Sample Senior Applied AI Engineer JD',
+        content: '# Requirements\n- Production Python, FastAPI, and LangGraph multi-agent orchestration.\n- Hybrid RAG (BM25 + vector search), evaluation harnesses, and latency optimization.\n- Docker, CI/CD, and OpenTelemetry observability.',
+      });
+      status.textContent = 'Sample CV & JD indexed! Click "Prepare Grounded Drill" on the right.';
+      refreshDocs();
+    } catch (err) {
+      status.textContent = 'Sample load failed: ' + (err.message || 'error');
+    }
+  };
+
+  host.querySelector('#ragPrepBtn').onclick = async () => {
+    const box = host.querySelector('#ragDrillBox');
+    box.innerHTML = '<p class="small">Running hybrid RRF retrieval over your CV &times; JD…</p>';
+    try {
+      const drill = await window.OpenVoiceAI.prepareInterviewDrill({
+        focusTopic: host.querySelector('#ragFocus').value.trim(),
+        locale: activeLocale(),
+      });
+      currentDrill = drill;
+      const factsHtml = (drill.suggested_cv_facts || []).length
+        ? `<p class="small"><strong>Suggested CV facts to cite:</strong> ${drill.suggested_cv_facts.map(escapeText).join(' · ')}</p>`
+        : '';
+      box.innerHTML = `<div class="ai-rubric">
+        <div class="ai-rubric-head"><strong>${escapeText(drill.title)}</strong><span>${(drill.cited_cv_chunk_ids || []).length} CV chunks cited</span></div>
+        <p><strong>Question:</strong> ${escapeText(drill.question)}</p>
+        <p class="small"><strong>Follow-up probe:</strong> ${escapeText(drill.follow_up_probe)}</p>
+        ${factsHtml}
+        ${drill.masri_coaching_hint ? `<p class="ai-masri" dir="rtl" lang="ar-EG"><strong>تلميح بالمصري:</strong> ${escapeText(drill.masri_coaching_hint)}</p>` : ''}
+      </div>`;
+      host.querySelector('#ragVerifyForm').hidden = false;
+      host.querySelector('#ragVerifyBox').innerHTML = '';
+    } catch (err) {
+      box.innerHTML = `<p class="small">Could not prepare drill: ${escapeText(err.message || 'error')}</p>`;
+    }
+  };
+
+  host.querySelector('#ragVerifyForm').onsubmit = async ev => {
+    ev.preventDefault();
+    if (!currentDrill) return;
+    const box = host.querySelector('#ragVerifyBox');
+    box.innerHTML = '<p class="small">Auditing faithfulness, quantified impact, and JD alignment…</p>';
+    try {
+      const v = await window.OpenVoiceAI.verifyInterviewAnswer({
+        question: currentDrill.question,
+        answer: host.querySelector('#ragAnswer').value.trim(),
+        locale: activeLocale(),
+      });
+      const ungroundedHtml = (v.ungrounded_numeric_claims || []).length
+        ? `<p class="small" style="color:#8b201a"><strong>Ungrounded numbers (not found in CV):</strong> ${escapeText(v.ungrounded_numeric_claims.join(', '))}</p>`
+        : '';
+      const missedHtml = (v.missed_high_impact_facts || []).length
+        ? `<p class="small"><strong>Missed high-impact CV facts:</strong> ${escapeText(v.missed_high_impact_facts.slice(0, 2).join(' · '))}</p>`
+        : '';
+      box.innerHTML = `<div class="ai-rubric">
+        <div class="ai-rubric-head">
+          <strong>Faithfulness ${Math.round((v.faithfulness_score || 0) * 100)}%</strong>
+          <span>JD Alignment ${Math.round((v.jd_alignment_score || 0) * 100)}%</span>
+          <span>${v.quantified_impact_used ? '✓ Metrics cited' : 'Add metrics'}</span>
+        </div>
+        <p class="small"><strong>Matched JD skills:</strong> ${escapeText((v.matched_jd_skills || []).join(', ') || 'none')}</p>
+        ${(v.missing_jd_skills || []).length ? `<p class="small"><strong>Missing JD skills:</strong> ${escapeText(v.missing_jd_skills.join(', '))}</p>` : ''}
+        ${ungroundedHtml}
+        ${missedHtml}
+        <p><strong>Teddy:</strong> ${escapeText(v.teddy_feedback_en || '')}</p>
+        ${v.teddy_feedback_masri ? `<p class="ai-masri" dir="rtl" lang="ar-EG"><strong>تيدي بالمصري:</strong> ${escapeText(v.teddy_feedback_masri)}</p>` : ''}
+      </div>`;
+    } catch (err) {
+      box.innerHTML = `<p class="small">Verification failed: ${escapeText(err.message || 'error')}</p>`;
+    }
+  };
+
+  refreshDocs();
+}
 screen.addEventListener('click',event => {
   const button = event.target.closest('[data-start]');
   if (button) start(button.dataset.start);
